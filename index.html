@@ -115,7 +115,7 @@ button.card { cursor: pointer; }
 .pile .card.fresh { animation: drop .35s ease-out both, glow 1.6s ease-out .35s both; }
 
 /* ---------- home ---------- */
-.screen-home, .screen-connecting, .screen-lobby { min-height: 100dvh; display: grid; place-items: center; padding: 24px 18px 40px; }
+.screen-home, .screen-connecting, .screen-lobby { min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px 18px 40px; }
 .home { width: min(440px, 100%); text-align: center; display: grid; gap: 14px; justify-items: center; }
 .fan { position: relative; height: calc(var(--fw) * 1.75); width: calc(var(--fw) * 2.5); --fw: clamp(68px, 20vw, 96px); margin-bottom: 4px; }
 .fan .card { --w: var(--fw); position: absolute; left: 50%; bottom: 0; transform-origin: 50% 120%; }
@@ -174,7 +174,7 @@ button.card { cursor: pointer; }
 .seat.open .dot, .away .dot { background: #8a8672; box-shadow: none; }
 .wait { color: var(--text-2); margin: 0; }
 .lobby .btn.primary { width: 100%; padding-block: .85em; font-size: 1.08rem; }
-.lobby-foot { display: flex; gap: 16px; }
+.lobby-foot { display: flex; gap: 10px 16px; flex-wrap: wrap; justify-content: center; }
 
 /* ---------- table ---------- */
 .screen-table {
@@ -401,6 +401,97 @@ button.card { cursor: pointer; }
 #rules .close { position: sticky; bottom: 0; background: var(--paper); padding: 10px 22px 16px; text-align: right; border-top: 1px solid rgba(38, 33, 29, .12); }
 #rules .close .btn { border-color: var(--ink); color: var(--ink); }
 
+
+/* ---------- chat & history panel ---------- */
+.unread[hidden] { display: none; }
+.unread { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 .3em; margin-left: 4px; border-radius: 999px; background: var(--red); color: var(--paper); font: 700 .72rem/1 var(--body); text-decoration: none; vertical-align: 1px; }
+.sidebtn[aria-pressed="true"] { color: var(--paper); text-decoration-thickness: 2px; }
+#side {
+  position: fixed; z-index: 18; display: flex; flex-direction: column; color: var(--text);
+  background: var(--blanket-3); border-left: 1px solid var(--line);
+}
+#side[hidden] { display: none; }
+.sidehead { display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.sidehead .spacer { flex: 1; }
+.tab { background: none; border: 0; color: var(--text-2); padding: .45em .8em; border-radius: 999px; cursor: pointer; font-size: .95rem; }
+.tab[aria-selected="true"] { background: var(--paper); color: var(--ink); font-weight: 700; }
+.tab .unread { margin-left: 2px; }
+.pane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pane[hidden] { display: none; }
+.msgs, .hist { list-style: none; margin: 0; padding: 10px 12px; overflow-y: auto; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.msg { align-self: flex-start; max-width: 85%; background: var(--panel); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 6px 10px; display: grid; gap: 1px; }
+.msg b { font-size: .78rem; color: var(--gold); }
+.msg .txt { overflow-wrap: anywhere; }
+.msg time { font-size: .68rem; color: var(--text-2); justify-self: end; }
+.msg.mine { align-self: flex-end; background: var(--paper); color: var(--ink); border-color: var(--paper); border-radius: 14px 14px 4px 14px; }
+.msg.mine time { color: #6d665a; }
+.msgs .empty, .hist .empty { color: var(--text-2); align-self: center; margin: auto 0; text-align: center; }
+.quick { display: flex; gap: 6px; padding: 6px 12px 0; overflow-x: auto; flex: none; }
+.qr { flex: none; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: .3em .75em; cursor: pointer; font-size: .9rem; }
+.qr:hover { background: rgba(241, 235, 214, .12); }
+.send { display: flex; gap: 8px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); flex: none; }
+.send input { flex: 1; min-width: 0; background: var(--paper); color: var(--ink); border: 0; border-radius: 999px; padding: .6em 1em; font-size: 1rem; }
+.send .btn { padding-inline: 1em; }
+.hist { gap: 2px; font-size: .9rem; }
+.hist li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 0; border-bottom: 1px solid rgba(241, 235, 214, .08); }
+.hist li.hi { color: var(--paper); font-weight: 700; }
+.hist .rsep { justify-content: center; color: var(--gold); font: .95rem var(--display); border: 0; padding: 10px 0 4px; }
+.hcards { display: inline-flex; gap: 3px; }
+.hcards .card { --w: 22px; filter: none; }
+
+@media (min-width: 1000px) {
+  #side { top: 0; right: 0; bottom: 0; width: 340px; }
+  body.side-open { padding-right: 340px; }
+  body.side-open .menu .pop { right: 0; }
+}
+@media (max-width: 999px) {
+  #side { left: 0; right: 0; bottom: 0; height: min(62dvh, 560px); border-left: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgba(10, 12, 6, .45); }
+}
+
+#bubbles { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); z-index: 30; display: grid; gap: 6px; justify-items: center; width: min(420px, calc(100% - 24px)); pointer-events: none; }
+.bubble {
+  pointer-events: auto; cursor: pointer; border: 0; text-align: left; max-width: 100%;
+  background: var(--paper); color: var(--ink); padding: .55em 1em; border-radius: 16px; box-shadow: 0 6px 0 rgba(20, 16, 10, .3); font-size: .95rem;
+  overflow-wrap: anywhere;
+}
+.bubble b { color: var(--red); margin-right: 4px; }
+.bubble.out { opacity: 0; transition: opacity .35s; }
+@media (prefers-reduced-motion: no-preference) {
+  .bubble { animation: pop .25s ease-out; }
+  @keyframes pop { from { transform: translateY(-8px); opacity: 0; } }
+}
+
+/* ---------- card reference ---------- */
+#cardref {
+  width: min(760px, calc(100% - 16px)); max-height: calc(100dvh - 24px); border: 0; border-radius: 16px; padding: 0;
+  background: var(--blanket-2); color: var(--text);
+}
+#cardref::backdrop { background: rgba(20, 22, 12, .6); }
+#cardref .inner { padding: 18px 18px 6px; }
+#cardref h2 { font: 1.8rem/1.1 var(--display); margin: 0 0 4px; color: var(--paper); }
+.refintro { margin: 0 0 12px; color: var(--text-2); }
+#cardref h3 { font-size: 1.02rem; font-weight: 400; margin: 18px 0 8px; display: flex; align-items: center; gap: 8px; }
+.mn { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--paper); color: var(--ink); font: 1rem/1 var(--display); }
+.refsets { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 12px 10px; }
+.refsets h3 { margin-top: 10px; }
+.refset { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+.rs-name { min-width: 12em; flex: 1; }
+.rs-name b { margin-right: 4px; }
+.rs-name small { display: block; color: var(--text-2); }
+.rs-cards { display: flex; gap: 4px; }
+.refrow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; }
+.refcard { margin: 0; display: grid; justify-items: center; gap: 4px; text-align: center; }
+.card.ref { --w: clamp(54px, 15vw, 82px); }
+.refcard figcaption { font-size: .78rem; line-height: 1.25; color: var(--text-2); display: grid; word-break: keep-all; }
+.refcard figcaption b { color: var(--text); font-size: .9rem; }
+.refcard figcaption em { font-style: normal; color: var(--gold); }
+.refcard.w-taken .card { opacity: .38; }
+.refcard.w-taken figcaption em { color: var(--text-2); }
+.refcard.w-floor .card { box-shadow: 0 0 0 3px var(--gold); border-radius: calc(var(--w) * .09); }
+.refcard.w-hand .card { box-shadow: 0 0 0 3px #8fd07a; border-radius: calc(var(--w) * .09); }
+#cardref .close { position: sticky; bottom: 0; background: var(--blanket-2); padding: 10px 18px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--line); }
+#cardref .close .check { font-size: .92rem; }
+
 /* ---------- small screens ---------- */
 @media (max-width: 620px) {
   .bar { padding: 6px 8px 2px; gap: 6px; font-size: .82rem; }
@@ -433,6 +524,31 @@ button.card { cursor: pointer; }
 <body>
 <div id="app"></div>
 <div id="fly" aria-hidden="true"></div>
+<aside id="side" aria-label="Chat and history" hidden>
+  <div class="sidehead" role="tablist">
+    <button type="button" role="tab" class="tab" data-side-tab="chat" aria-selected="true">Chat <span class="unread" hidden></span></button>
+    <button type="button" role="tab" class="tab" data-side-tab="history" aria-selected="false">History</button>
+    <span class="spacer"></span>
+    <button type="button" class="linkbtn" data-side="close">Close</button>
+  </div>
+  <div class="pane" data-pane="chat">
+    <ol class="msgs"></ol>
+    <div class="quick"><button type="button" class="qr" data-quick="ㅋㅋㅋ">ㅋㅋㅋ</button><button type="button" class="qr" data-quick="아이고~">아이고~</button><button type="button" class="qr" data-quick="Nice!">Nice!</button><button type="button" class="qr" data-quick="😂">😂</button><button type="button" class="qr" data-quick="😭">😭</button><button type="button" class="qr" data-quick="👏">👏</button><button type="button" class="qr" data-quick="Your turn!">Your turn!</button></div>
+    <form class="send" autocomplete="off">
+      <input id="chatin" maxlength="200" placeholder="Message" aria-label="Chat message" enterkeyhint="send">
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+  </div>
+  <div class="pane" data-pane="history" hidden><ol class="hist"></ol></div>
+</aside>
+<div id="bubbles" aria-live="polite"></div>
+<dialog id="cardref" aria-label="All cards">
+  <div class="inner"></div>
+  <form method="dialog" class="close">
+    <label class="check"><input type="checkbox" id="refwhere"> <span>Show where each card is</span></label>
+    <button class="btn" type="submit">Close</button>
+  </form>
+</dialog>
 <div id="stamps" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="viewer" aria-label="Captured cards">
@@ -627,9 +743,19 @@ button.card { cursor: pointer; }
     st.events.push(Object.assign({ seq: st.seq, kind, seat }, extra || {}));
     if (st.events.length > 24) st.events.shift();
   }
-  function lg(st, text) {
-    st.log.push(text);
-    if (st.log.length > 80) st.log.shift();
+  function lg(st, text, cards) {
+    st.log.push({ t: text, r: st.roundNo, c: cards || [] });
+    if (st.log.length > 250) st.log.shift();
+  }
+  function addChat(st, seat, text) {
+    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!text || !st.players[seat]) return null;
+    st.chat = st.chat || [];
+    st.chatSeq = (st.chatSeq || 0) + 1;
+    const msg = { id: st.chatSeq, seat, name: st.players[seat].name, text, at: Date.now() };
+    st.chat.push(msg);
+    if (st.chat.length > 150) st.chat.shift();
+    return msg;
   }
 
   function fourOfAMonth(cards) {
@@ -711,6 +837,7 @@ button.card { cursor: pointer; }
       if (i === seat) continue;
       const t = stealPi(r, i, seat, need);
       t.forEach(id => { mv.from[id] = i; });
+      if (t.length) lg(st, `${pname(st, seat)} takes ${t.length === 1 ? 'a junk card' : t.length + ' junk cards'} from ${pname(st, i)}.`, t);
       got.push(...t);
     }
     mv.stolen.push(...got);
@@ -752,7 +879,7 @@ button.card { cursor: pointer; }
     r.captured[seat].push(id);
     let drawn = null;
     if (r.deck.length) { drawn = r.deck.shift(); hand.push(drawn); }
-    lg(st, `${pname(st, seat)} plays a bonus card and draws a replacement.`);
+    lg(st, `${pname(st, seat)} plays a bonus card and draws a replacement.`, [id]);
     ev(st, 'bonus', seat, { cards: [id] });
     r.last = Object.assign(newMove(st, seat), { played: [id], took: [id], tags: ['bonus'] });
     if (!hand.length && !r.dummies[seat]) return endTurn(st, seat, r.last);
@@ -786,9 +913,9 @@ button.card { cursor: pointer; }
         r.bombs[seat]++;
         r.dummies[seat] += 2;
         delete r.stacks[m];
+        lg(st, `폭탄! ${pname(st, seat)} bombs ${MONTHS[m].en.toLowerCase()} and takes all four.`, same.concat(fm));
         stealAll(st, seat, 1, mv);
         mv.tags.push('bomb');
-        lg(st, `${pname(st, seat)} bombs ${MONTHS[m].en.toLowerCase()} and takes all four.`);
         ev(st, 'bomb', seat, { cards: same.slice() });
         P = { kind: 'done', m };
       } else {
@@ -801,7 +928,7 @@ button.card { cursor: pointer; }
           if (same.length < 3 || fm.length > 0 || r.shaken[seat].indexOf(m) >= 0) throw err("You can't shake with that card.");
           r.shaken[seat].push(m);
           r.shakes[seat]++;
-          lg(st, `${pname(st, seat)} shakes (흔들기), showing three ${MONTHS[m].en.toLowerCase()} cards.`);
+          lg(st, `흔들기! ${pname(st, seat)} shakes, showing three ${MONTHS[m].en.toLowerCase()} cards.`, same.slice());
           ev(st, 'shake', seat, { cards: same.slice() });
           mv.tags.push('shake');
         }
@@ -817,7 +944,7 @@ button.card { cursor: pointer; }
           stackCapture(st, seat, m, mv);
           P = { kind: 'done', m };
         }
-        lg(st, `${pname(st, seat)} plays the ${cardName(id)}.`);
+        lg(st, `${pname(st, seat)} plays the ${cardName(id)}.`, [id]);
       }
     }
     return flipAndResolve(st, seat, P, mv);
@@ -834,10 +961,10 @@ button.card { cursor: pointer; }
     delete r.stacks[m];
     if (owner === undefined || owner === -1) return;
     const own = owner === seat;
+    lg(st, own ? `자뻑! ${pname(st, seat)} takes back their own stuck pile and takes 2 junk from each player.`
+      : `뻑 먹기! ${pname(st, seat)} takes the stuck pile and 1 junk from each player.`);
     stealAll(st, seat, own ? 2 : 1, mv);
     mv.tags.push(own ? 'jappuk' : 'ppuktake');
-    lg(st, own ? `${pname(st, seat)} takes back their own ppuk (자뻑) and takes 2 junk from each player.`
-      : `${pname(st, seat)} takes the ppuk pile and 1 junk from each player.`);
     ev(st, own ? 'jappuk' : 'ppuktake', seat, {});
   }
 
@@ -851,14 +978,14 @@ button.card { cursor: pointer; }
       snap(st, mv, 'reveal', pend, x);
       if (CARDS[x].bonus) {
         take(r, seat, [x], mv);
-        lg(st, `${pname(st, seat)} flips a bonus card and keeps it.`);
+        lg(st, `${pname(st, seat)} flips a bonus card and keeps it.`, [x]);
         ev(st, 'bonus', seat, { cards: [x] });
         continue;
       }
       d = x;
       break;
     }
-    if (d) lg(st, `${pname(st, seat)} flips the ${cardName(d)}.`);
+    if (d) lg(st, `${pname(st, seat)} flips the ${cardName(d)}.`, [d]);
     const lastTurn = r.deck.length === 0;
     if (d) {
       const sameMonth = P && P.kind !== 'done' && monthOf(d) === P.m;
@@ -871,15 +998,15 @@ button.card { cursor: pointer; }
         remove(r.floor, P.card);
         take(r, seat, [P.card, d], mv);
         mv.tags.push('jjok');
-        if (!lastTurn) stealAll(st, seat, 1, mv);
         lg(st, `쪽! ${pname(st, seat)} matches their own card${lastTurn ? '' : ' and takes 1 junk from each player'}.`);
+        if (!lastTurn) stealAll(st, seat, 1, mv);
         ev(st, 'jjok', seat, {});
       } else if (P.others.length === 0) {
         r.floor.push(P.card, d);
         r.stacks[P.m] = seat;
         r.ppuks[seat]++;
         mv.tags.push('ppuk');
-        lg(st, `뻑! ${pname(st, seat)} gets stuck. Three ${MONTHS[P.m].en.toLowerCase()} cards stay on the floor.`);
+        lg(st, `뻑! ${pname(st, seat)} gets stuck. Three ${MONTHS[P.m].en.toLowerCase()} cards stay on the floor.`, [P.target, P.card, d]);
         ev(st, 'ppuk', seat, { n: r.ppuks[seat] });
         if (r.ppuks[seat] === 3) { r.last = mv; return instantWin(st, seat, 'threePpuk', []); }
       } else {
@@ -887,8 +1014,8 @@ button.card { cursor: pointer; }
         P.others.forEach(o => remove(r.floor, o));
         take(r, seat, [P.card, P.target].concat(P.others, [d]), mv);
         mv.tags.push('ttadak');
-        if (!lastTurn) stealAll(st, seat, 1, mv);
         lg(st, `따닥! ${pname(st, seat)} takes all four ${MONTHS[P.m].en.toLowerCase()} cards.`);
+        if (!lastTurn) stealAll(st, seat, 1, mv);
         ev(st, 'ttadak', seat, {});
       }
       return endTurn(st, seat, mv);
@@ -937,10 +1064,12 @@ button.card { cursor: pointer; }
   function endTurn(st, seat, mv) {
     const r = st.round;
     const lastTurn = r.deck.length === 0;
+    const took = mv.took.filter(id => !CARDS[id].bonus);
+    if (took.length && mv.tags.indexOf('bomb') < 0) lg(st, `${pname(st, seat)} takes ${took.length} card${took.length === 1 ? '' : 's'}.`, took);
     if (r.floor.length === 0 && !lastTurn && mv.tags.indexOf('bonus') < 0) {
-      stealAll(st, seat, 1, mv);
       mv.tags.push('sseul');
       lg(st, `싹쓸이! ${pname(st, seat)} clears the floor and takes 1 junk from each player.`);
+      stealAll(st, seat, 1, mv);
       ev(st, 'sseul', seat, {});
     }
     r.last = mv;
@@ -1026,7 +1155,8 @@ button.card { cursor: pointer; }
     const goers = losers.filter(l => r.goCount[l.seat] > 0).map(l => l.seat);
     if (goers.length && n === 3) gobak = goers.indexOf(r.lastGoer) >= 0 ? r.lastGoer : goers[0];
     const payments = losers.map(l => ({ from: l.seat, payer: gobak >= 0 ? gobak : l.seat, amount: l.amount, marks: l.marks }));
-    lg(st, `${pname(st, w)} wins ${payments.reduce((x, p) => x + p.amount, 0)} points.`);
+    lg(st, `${pname(st, w)} wins ${payments.reduce((x, p) => x + p.amount, 0)} points (${pts} point${pts === 1 ? '' : 's'}${mults.length ? ', ' + mults.map(m => m[0] + ' ×' + m[1]).join(', ') : ''}).`);
+    payments.forEach(p => lg(st, `${pname(st, p.payer)} pays ${p.amount}${p.payer !== p.from ? ` for ${pname(st, p.from)} (고박)` : ''}${p.marks.length ? ' (' + p.marks.map(m => m[0]).join(', ') + ')' : ''}.`));
     ev(st, 'stop', w, { how });
     finishRound(st, { how, winner: w, parts: s.parts, base: s.total, go, pts, mults, payments, gobak, sakeAsPi: s.sakeAsPi });
     st.leader = w;
@@ -1041,7 +1171,7 @@ button.card { cursor: pointer; }
     for (let i = 0; i < r.n; i++) if (i !== w) payments.push({ from: i, payer: i, amount, marks: [] });
     const label = how === 'chongtong' ? 'Chongtong 총통 (all four of a month in hand)' : 'Three ppuk 삼뻑';
     const mults = st.carry > 1 ? [['Carried from nagari 나가리', st.carry]] : [];
-    lg(st, how === 'chongtong' ? `총통! ${pname(st, w)} was dealt all four of a month and wins.` : `삼뻑! ${pname(st, w)} got stuck three times and wins.`);
+    lg(st, how === 'chongtong' ? `총통! ${pname(st, w)} was dealt all four of a month and wins ${amount} from each player.` : `삼뻑! ${pname(st, w)} got stuck three times and wins ${amount} from each player.`, cards);
     ev(st, how, w, { cards });
     finishRound(st, { how, winner: w, parts: [[label, INSTANT_POINTS]], base: INSTANT_POINTS, go: 0, pts: INSTANT_POINTS, mults, payments, gobak: -1, cards });
     st.leader = w;
@@ -1083,7 +1213,7 @@ button.card { cursor: pointer; }
     const r = st.round;
     const v = {
       phase: st.phase, settings: st.settings, carry: st.carry, roundNo: st.roundNo, you: seat, seq: st.seq,
-      events: st.events, log: st.log.slice(-40), history: st.history, threshold: threshold(st),
+      events: st.events, log: st.log.slice(-160), chat: (st.chat || []).slice(-100), history: st.history, threshold: threshold(st),
       players: st.players.map((p, i) => {
         const o = { name: p.name, total: p.total, connected: p.connected };
         if (r) {
@@ -1120,7 +1250,7 @@ button.card { cursor: pointer; }
 
   const API = {
     MONTHS, CARDS, BASE_IDS, cardName, score, tally, maxPi, threshold, createGame, addPlayer, removePlayer,
-    startRound, act, viewFor, newGame, checkInvariants, GameError, equivalent,
+    startRound, act, viewFor, newGame, checkInvariants, GameError, equivalent, addChat,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.GS = API;
@@ -1508,7 +1638,7 @@ button.card { cursor: pointer; }
 
   const NET = {
     role: null, code: null, seat: null, peer: null, conn: null, status: 'idle', leaving: false,
-    onState: () => {}, onStatus: () => {}, onError: () => {},
+    onState: () => {}, onStatus: () => {}, onError: () => {}, onChat: () => {},
   };
   const host = { st: null, conns: new Map() };
 
@@ -1610,7 +1740,17 @@ button.card { cursor: pointer; }
       changed();
     } else if (msg.t === 'act' && c.seat != null) {
       hostAct(c.seat, msg.a, c);
+    } else if (msg.t === 'chat' && c.seat != null) {
+      hostChat(c.seat, msg.text);
     }
+  }
+
+  function hostChat(seat, text) {
+    const m = GS.addChat(host.st, seat, text);
+    if (!m) return;
+    save();
+    for (const [, c] of host.conns) { if (c.open) { try { c.send({ t: 'chat', msg: m }); } catch (e) { /* closed mid-send */ } } }
+    NET.onChat(m);
   }
 
   function hostAct(seat, a, c) {
@@ -1721,6 +1861,7 @@ button.card { cursor: pointer; }
       if (!msg || typeof msg !== 'object') return;
       if (msg.t === 'welcome') { NET.seat = msg.seat; setStatus('online'); }
       else if (msg.t === 'state') { if (NET.status !== 'online') setStatus('online'); NET.onState(msg.view); }
+      else if (msg.t === 'chat') NET.onChat(msg.msg);
       else if (msg.t === 'error') {
         if (msg.fatal) { NET.leave(); }
         NET.onError(msg.msg, !!msg.fatal);
@@ -1739,6 +1880,12 @@ button.card { cursor: pointer; }
     if (NET.role === 'host') return hostAct(0, a, null);
     if (NET.conn && NET.conn.open) NET.conn.send({ t: 'act', a });
     else NET.onError('Not connected to the table right now. Reconnecting…');
+  };
+  NET.chat = function (text) {
+    if (NET.role === 'host') return hostChat(0, text);
+    if (NET.conn && NET.conn.open) { NET.conn.send({ t: 'chat', text }); return true; }
+    NET.onError('Not connected to the table right now. Your message was not sent.');
+    return false;
   };
   NET.host = function (name, token) {
     const st = GS.createGame();
@@ -1787,6 +1934,9 @@ button.card { cursor: pointer; }
   const flyLayer = document.getElementById('fly');
   const toastEl = document.getElementById('toast');
   const viewer = document.getElementById('viewer');
+  const side = document.getElementById('side');
+  const bubbles = document.getElementById('bubbles');
+  const cardref = document.getElementById('cardref');
   const LS_ME = 'gostop:me', LS_JOINED = 'gostop:joined', LS_MONTHS = 'gostop:months', LS_SPEED = 'gostop:speed';
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1806,6 +1956,7 @@ button.card { cursor: pointer; }
   const ui = {
     screen: 'home', view: null, shown: null, sel: null, shake: false, primed: false, lastSeq: 0, lastMove: 0,
     hideResult: false, status: 'idle', notice: '', animating: false, viewerSeat: -1,
+    chat: [], chatSeen: 0, sideOpen: false, sideTab: 'chat',
     showMonths: store.get(LS_MONTHS, true),
     speed: store.get(LS_SPEED, reducedMotion ? 'off' : 'normal'),
   };
@@ -1952,7 +2103,7 @@ button.card { cursor: pointer; }
           <button class="btn primary" data-act="start" type="button" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'Waiting for players' : n === 2 ? 'Deal for two (맞고, 7 points to win)' : 'Deal'}</button>
           ${v.history.length ? '<button class="btn plain" data-act="reset" type="button">Reset scores</button>' : ''}`
     : `<p class="wait">Waiting for ${esc(nameOf(v, 0))} to deal.</p>`}
-        <div class="lobby-foot"><button class="linkbtn" data-act="rules" type="button">Rules</button>
+        <div class="lobby-foot">${sideButtons()}<button class="linkbtn" data-act="rules" type="button">Rules</button>
           <button class="linkbtn" data-act="leave" type="button">Leave table</button></div>
       </main>`;
   }
@@ -2151,9 +2302,10 @@ button.card { cursor: pointer; }
         ${statusTxt ? `<span class="netstate" role="status">${statusTxt}</span>` : ''}
         <span class="round">Round ${v.roundNo}${v.carry > 1 ? ` <b class="carry">×${v.carry}</b>` : ''}</span>
         <span class="spacer"></span>
-        <button class="linkbtn" data-act="rules" type="button">Rules</button>
+        ${sideButtons()}
         <details class="menu"${ui.menuOpen ? ' open' : ''}><summary class="linkbtn">Settings</summary>
           <div class="pop">
+            <button class="btn plain" data-act="rules" type="button">Rules</button>
             <button class="btn plain" data-act="speed" type="button">${SPEED_LABEL[ui.speed]}</button>
             <button class="btn plain" data-act="months" type="button">${ui.showMonths ? 'Hide month numbers' : 'Show month numbers'}</button>
             <button class="btn plain" data-act="leave" type="button">Leave table</button>
@@ -2183,6 +2335,176 @@ button.card { cursor: pointer; }
   }
   ui.scoreShown = {};
   ui.scoreNext = {};
+
+
+  /* ---------------- chat & history panel ---------------- */
+  const unreadCount = () => {
+    const you = ui.view ? ui.view.you : -1;
+    return ui.chat.filter((m) => m.id > ui.chatSeen && m.seat !== you).length;
+  };
+  function sideButtons() {
+    const n = unreadCount();
+    return `<button class="linkbtn sidebtn" data-act="side" data-tab="chat" type="button" aria-pressed="${ui.sideOpen && ui.sideTab === 'chat'}">Chat${n ? `<span class="unread">${n}</span>` : ''}</button>
+      <button class="linkbtn sidebtn" data-act="side" data-tab="history" type="button" aria-pressed="${ui.sideOpen && ui.sideTab === 'history'}">History</button>
+      <button class="linkbtn" data-act="cards" type="button">Cards</button>`;
+  }
+  function afterSettled(v) {
+    if (v && v.chat) {
+      const lastHave = ui.chat.length ? ui.chat[ui.chat.length - 1].id : 0;
+      const lastNew = v.chat.length ? v.chat[v.chat.length - 1].id : 0;
+      if (lastNew >= lastHave) ui.chat = v.chat.slice();
+    }
+    updateSide();
+    if (cardref.open) fillCardRef();
+  }
+  function openSide(tab) {
+    ui.sideOpen = true;
+    ui.sideTab = tab || ui.sideTab;
+    side.hidden = false;
+    document.body.classList.add('side-open');
+    updateSide(true);
+    if (ui.sideTab === 'chat' && window.matchMedia('(pointer: fine)').matches) document.getElementById('chatin').focus();
+    rerender();
+  }
+  function closeSide() {
+    if (!ui.sideOpen) return;
+    ui.sideOpen = false;
+    side.hidden = true;
+    document.body.classList.remove('side-open');
+    rerender();
+  }
+  const atBottom = (el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 40;
+  function fmtTime(at) {
+    const d = new Date(at);
+    return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+  function updateSide(jump) {
+    const v = ui.view;
+    side.querySelectorAll('[data-side-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.sideTab === ui.sideTab)));
+    side.querySelectorAll('[data-pane]').forEach((p) => { p.hidden = p.dataset.pane !== ui.sideTab; });
+    const seenKey = 'gostop:seen:' + (NET.code || '');
+    ui.chatSeen = Math.max(ui.chatSeen, store.get(seenKey, 0));
+    if (ui.sideOpen && ui.sideTab === 'chat' && ui.chat.length && ui.chatSeen < ui.chat[ui.chat.length - 1].id) {
+      ui.chatSeen = ui.chat[ui.chat.length - 1].id;
+      store.set(seenKey, ui.chatSeen);
+    }
+    const n = unreadCount();
+    const badge = side.querySelector('.unread');
+    badge.hidden = !n; badge.textContent = n || '';
+    app.querySelectorAll('.sidebtn[data-tab="chat"]').forEach((b) => {
+      let u = b.querySelector('.unread');
+      if (n && !u) { u = document.createElement('span'); u.className = 'unread'; b.appendChild(u); }
+      if (u) { if (n) u.textContent = n; else u.remove(); }
+    });
+    if (!ui.sideOpen) return;
+    if (ui.sideTab === 'chat') {
+      const list = side.querySelector('.msgs');
+      const stick = jump || atBottom(list);
+      const you = v ? v.you : -1;
+      list.innerHTML = ui.chat.length ? ui.chat.map((m) => `<li class="msg${m.seat === you ? ' mine' : ''}">
+          ${m.seat === you ? '' : `<b>${esc(m.name)}</b>`}<span class="txt">${esc(m.text)}</span><time>${fmtTime(m.at)}</time></li>`).join('')
+        : '<li class="empty">No messages yet. Say hi!</li>';
+      if (stick) list.scrollTop = list.scrollHeight;
+    } else {
+      const list = side.querySelector('.hist');
+      const stick = jump || atBottom(list);
+      const shown = ui.shown && ui.shown.stage !== 'anim' ? ui.shown : v;
+      const log = (shown && shown.log) || [];
+      let lastR = null;
+      const items = [];
+      for (const raw of log) {
+        const e = typeof raw === 'string' ? { t: raw, c: [] } : raw;
+        if (e.r != null && e.r !== lastR) { items.push(`<li class="rsep">Round ${e.r}</li>`); lastR = e.r; }
+        const special = /^[^\x00-\x7F]+!/.test(e.t) || /calls|wins|pays|Nagari/.test(e.t);
+        items.push(`<li class="${special ? 'hi' : ''}"><span>${esc(e.t)}</span>${(e.c || []).length ? `<span class="hcards">${e.c.map((id) => pic(id, 'mini')).join('')}</span>` : ''}</li>`);
+      }
+      list.innerHTML = items.join('') || '<li class="empty">Moves will show up here once you deal.</li>';
+      if (stick) list.scrollTop = list.scrollHeight;
+    }
+  }
+  side.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-side-tab]');
+    if (tab) { ui.sideTab = tab.dataset.sideTab; updateSide(true); rerender(); return; }
+    if (e.target.closest('[data-side="close"]')) return closeSide();
+    const q = e.target.closest('[data-quick]');
+    if (q) NET.chat(q.dataset.quick);
+  });
+  side.querySelector('form.send').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const inp = document.getElementById('chatin');
+    const text = inp.value.trim();
+    if (!text) return;
+    if (NET.chat(text) !== false) inp.value = '';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ui.sideOpen && !document.querySelector('dialog[open]')) closeSide();
+  });
+  function bubble(m) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bubble';
+    b.innerHTML = `<b>${esc(m.name)}</b> ${esc(m.text)}`;
+    b.addEventListener('click', () => { b.remove(); openSide('chat'); });
+    bubbles.appendChild(b);
+    while (bubbles.children.length > 3) bubbles.firstElementChild.remove();
+    setTimeout(() => { b.classList.add('out'); setTimeout(() => b.remove(), 400); }, 6000);
+  }
+
+  /* ---------------- card reference ---------------- */
+  const SETS = [
+    ['광', 'Brights', ['1g', '3g', '8g', '11g', '12g'], '3 = 3 points (2 if one is the rain bright), 4 = 4, all 5 = 15'],
+    ['고도리', 'Godori (the three birds)', ['2y', '4y', '8y'], '+5 points'],
+    ['홍단', 'Red poem ribbons', ['1t', '2t', '3t'], '+3 points'],
+    ['청단', 'Blue ribbons', ['6t', '9t', '10t'], '+3 points'],
+    ['초단', 'Plain red ribbons', ['4t', '5t', '7t'], '+3 points'],
+    ['쌍피', 'Double junk', ['11d', '12d', '9y'], 'Count as 2 junk. The cup can be an animal or double junk'],
+  ];
+  function caption(id) {
+    const c = CARDS[id];
+    if (c.bonus) return ['보너스', `Bonus, ${c.pi} junk`];
+    if (c.type === 'gwang') return ['광', c.rain ? 'Rain bright' : 'Bright'];
+    if (c.type === 'yeol') return ['열끗', c.sake ? 'Cup (or 2 junk)' : c.bird ? '고도리 bird' : 'Animal'];
+    if (c.type === 'tti') return ['띠', c.rib === 'hong' ? '홍단' : c.rib === 'cheong' ? '청단' : c.rib === 'cho' ? '초단' : 'No set'];
+    return c.pi === 2 ? ['쌍피', 'Double junk'] : ['피', 'Junk'];
+  }
+  function whereMap() {
+    const v = ui.shown && ui.shown.stage !== 'anim' ? ui.shown : ui.view;
+    const m = {};
+    if (!v || !v.floor) return null;
+    v.floor.forEach((id) => { m[id] = ['floor', 'On the floor']; });
+    (v.hand || []).forEach((id) => { m[id] = ['hand', 'In your hand']; });
+    if (v.choice) m[v.choice.card] = ['floor', 'Just flipped'];
+    v.players.forEach((p, i) => (p.captured || []).forEach((id) => { m[id] = ['taken', i === v.you ? 'You took it' : `Taken by ${p.name}`]; }));
+    return m;
+  }
+  function fillCardRef() {
+    const where = document.getElementById('refwhere').checked ? whereMap() : null;
+    const v = ui.view;
+    const cell = (id) => {
+      const [ko, en] = caption(id);
+      const w = where ? (where[id] || ['unseen', 'Not seen yet']) : null;
+      return `<figure class="refcard${w ? ' w-' + w[0] : ''}">${pic(id, 'ref')}<figcaption><b lang="ko">${ko}</b> ${esc(en)}${w ? `<em>${esc(w[1])}</em>` : ''}</figcaption></figure>`;
+    };
+    const months = [];
+    for (let m = 1; m <= 12; m++) {
+      const ids = Object.keys(CARDS).filter((id) => CARDS[id].m === m);
+      months.push(`<section class="refmonth"><h3><span class="mn">${m}</span><span lang="ko">${m}월 ${MONTHS[m].ko}</span> ${MONTHS[m].en}</h3><div class="refrow">${ids.map(cell).join('')}</div></section>`);
+    }
+    if (v && v.settings && v.settings.bonus) months.push(`<section class="refmonth"><h3><span lang="ko">보너스</span> Bonus cards</h3><div class="refrow">${['b2', 'b3'].map(cell).join('')}</div></section>`);
+    cardref.querySelector('.inner').innerHTML = `
+      <h2>All cards</h2>
+      <p class="refintro">48 cards, four for each month. You can take a card with any card of the same month.</p>
+      <section class="refsets"><h3>Sets worth points</h3>
+        ${SETS.map(([ko, en, ids, note]) => `<div class="refset"><div class="rs-name"><b lang="ko">${ko}</b> ${esc(en)}<small>${esc(note)}</small></div><div class="rs-cards">${ids.map((id) => pic(id, 'mid')).join('')}</div></div>`).join('')}
+        <div class="refset"><div class="rs-name"><b lang="ko">열끗, 띠, 피</b> Animals, ribbons and junk<small>Animals: 5 = 1 point. Ribbons: 5 = 1 point. Junk: 10 = 1 point. +1 for each extra card.</small></div></div>
+      </section>
+      ${months.join('')}`;
+  }
+  function openCardRef() {
+    fillCardRef();
+    if (!cardref.open) cardref.showModal();
+  }
+  document.getElementById('refwhere').addEventListener('change', fillCardRef);
 
   /* ---------------- captured-cards viewer ---------------- */
   function fillViewer(v, seat) {
@@ -2289,6 +2611,7 @@ button.card { cursor: pointer; }
     const before = animate ? measure() : null;
     ui.shown = dv;
     render();
+    if (dv.stage !== 'anim') afterSettled(dv);
     if (!animate) return;
     const mv = ctx.move;
     const deckR = rectOf('.deck .card') || rectOf('.deck');
@@ -2426,7 +2749,7 @@ button.card { cursor: pointer; }
     el.innerHTML = `${s.who ? `<span class="who">${esc(s.who)}</span>` : ''}<span class="big" lang="ko">${esc(s.big)}</span><span class="small">${esc(s.small)}</span>` +
       (s.cards.length ? `<span class="reveal">${s.cards.map((id) => pic(id, 'mid')).join('')}</span>` : '');
     stampLayer.appendChild(el);
-    const hold = (s.cards.length ? 2400 : 1500) * Math.max(0.6, k() || 0.6);
+    const hold = (s.cards.length ? 2600 : 2000) * Math.max(0.6, k() || 0.6);
     setTimeout(() => { el.classList.add('out'); }, hold);
     setTimeout(() => { el.remove(); nextStamp(); }, hold + 350);
   }
@@ -2439,7 +2762,7 @@ button.card { cursor: pointer; }
     me.name = name.slice(0, 16); store.set(LS_ME, me);
     return me.name;
   }
-  function resetTableState() { ui.view = null; ui.shown = null; ui.primed = false; ui.scoreShown = {}; ui.sel = null; }
+  function resetTableState() { ui.view = null; ui.shown = null; ui.primed = false; ui.scoreShown = {}; ui.sel = null; ui.chat = []; ui.chatSeen = 0; closeSide(); }
   function doCreate() {
     const name = needName(); if (!name) return;
     ui.notice = ''; resetTableState(); ui.screen = 'connecting';
@@ -2505,6 +2828,8 @@ button.card { cursor: pointer; }
         case 'reset': if (confirm('Reset everyone\'s running totals to zero?')) NET.send({ type: 'reset' }); return;
         case 'kick': return NET.send({ type: 'kick', seat: +t.dataset.seat });
         case 'view': return openViewer(+t.dataset.who);
+        case 'side': return ui.sideOpen && ui.sideTab === t.dataset.tab ? closeSide() : openSide(t.dataset.tab);
+        case 'cards': return openCardRef();
         case 'play': if (!busy) playSelected(); return;
         case 'bomb': { if (busy) return; const id = ui.sel; ui.sel = null; return NET.send({ type: 'play', card: id, bomb: true }); }
         case 'pass': if (busy) return; ui.sel = null; return NET.send({ type: 'pass' });
@@ -2569,9 +2894,18 @@ button.card { cursor: pointer; }
       ui.view = v; ui.shown = v; ui.screen = 'game';
       if (!ui.primed) { ui.lastSeq = v.seq; ui.primed = true; }
       render();
+      afterSettled(v);
       return;
     }
     enqueue(v);
+  };
+  NET.onChat = (m) => {
+    if (ui.chat.some((x) => x.id === m.id)) return;
+    ui.chat.push(m);
+    const v = ui.view;
+    const mine = v && m.seat === v.you;
+    if (!mine && !(ui.sideOpen && ui.sideTab === 'chat')) bubble(m);
+    updateSide();
   };
   NET.onStatus = (s) => {
     ui.status = s;
