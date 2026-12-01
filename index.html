@@ -28,9 +28,9 @@
   --display: 'Black Han Sans', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --body: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
   --hand-w: clamp(42px, 12.4vw, 82px);
-  --floor-w: clamp(38px, 11.6vw, 70px);
-  --pile-w: clamp(17px, 4vw, 28px);
-  --opp-w: clamp(13px, 2.6vw, 22px);
+  --floor-w: clamp(40px, 12.8vw, 70px);
+  --pile-w: clamp(22px, 6vw, 34px);
+  --opp-w: clamp(16px, 2.6vw, 26px);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -103,6 +103,10 @@ button.card { cursor: pointer; }
 }
 .card.tiny { --w: 9px; border-width: 1px; box-shadow: none; filter: none; }
 .card.mini { --w: 26px; }
+.card.mid { --w: 34px; }
+.card.view { --w: clamp(48px, 13vw, 64px); }
+.card.moved { box-shadow: 0 0 0 2.5px var(--gold), 0 0 12px 2px rgba(230, 181, 48, .55); border-radius: calc(var(--w) * .09); }
+.card.back.gone { opacity: .18; }
 .card.mini .mnum, .pile .mnum, .opp .mnum { display: none; }
 
 @keyframes drop { from { transform: translateY(-14px) scale(1.08); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -208,21 +212,83 @@ button.card { cursor: pointer; }
 .stack { display: flex; }
 .mine .pile .card { --w: var(--pile-w); }
 .opp .pile .card { --w: var(--opp-w); }
-.stack .card + .card { margin-left: calc(var(--w) * -.55); }
-.pile-pi .stack .card + .card { margin-left: calc(var(--w) * -.7); }
+.stack .card + .card { margin-left: calc(var(--w) * -.42); }
+.pile-pi .stack .card + .card { margin-left: calc(var(--w) * -.64); }
+.pl small { color: var(--text-2); font-size: .72rem; margin-left: 1px; }
+.pl em { font-style: normal; color: var(--ink); background: var(--gold); border-radius: 999px; padding: 0 .4em; margin-left: 4px; font-size: .72rem; font-weight: 700; }
+.setchip { font-size: .74rem; padding: .08em .5em; border-radius: 999px; border: 1px dashed rgba(241, 235, 214, .5); white-space: nowrap; }
+.setchip.done { background: var(--gold); color: var(--ink); border-style: solid; border-color: var(--gold); font-weight: 700; }
+.pts { position: relative; }
+.pts.bump b { display: inline-block; animation: bump .6s ease-out; color: var(--gold); }
+.pts .plus { position: absolute; left: 0; top: -1.1em; font: 700 .85rem/1 var(--body); font-style: normal; color: var(--gold); animation: floatup 1.4s ease-out forwards; pointer-events: none; }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@keyframes floatup { 0% { opacity: 0; transform: translateY(6px); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+.opp { cursor: pointer; position: relative; }
+.opp:hover { background: rgba(28, 30, 18, .5); }
+.seecards { display: none; position: absolute; right: 10px; bottom: 7px; font-size: .75rem; color: var(--text-2); text-decoration: underline; text-underline-offset: 2px; }
+.seemine { font-size: .82rem; margin-left: auto; }
+.seemine + .tot { margin-left: 8px; }
+
+/* moving cards */
+#fly { position: fixed; inset: 0; pointer-events: none; z-index: 35; }
+.ghost { position: fixed; will-change: transform; }
+.ghost > .card { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 6px 6px rgba(20, 16, 10, .35)); }
+.ghost .cb {
+  position: absolute; inset: 0; border-radius: 9%/6%; z-index: 2;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .12) 0 18%, transparent 19%), repeating-linear-gradient(45deg, rgba(0, 0, 0, .1) 0 3px, transparent 3px 7px), var(--red);
+  border: 3px solid #7e171c;
+}
+.flipslot { display: grid; justify-items: center; gap: 4px; font-size: .8rem; color: var(--gold); }
+.flipslot .card.big { --w: calc(var(--floor-w) * 1.22); box-shadow: 0 0 0 3px var(--gold), 0 0 18px 4px rgba(230, 181, 48, .45); border-radius: calc(var(--w) * .09); }
+.animating .hand .card, .animating .floor .card { cursor: default; }
+
+/* captured-cards sheet */
+#viewer {
+  width: min(640px, calc(100% - 16px)); max-height: calc(100dvh - 24px); border: 0; border-radius: 16px; padding: 0;
+  background: var(--blanket-2); color: var(--text);
+}
+#viewer::backdrop { background: rgba(20, 22, 12, .6); }
+#viewer .inner { padding: 18px 18px 6px; }
+#viewer h2 { font: 1.7rem/1.1 var(--display); margin: 0 0 8px; color: var(--paper); }
+#viewer .vpts { color: var(--gold); margin-left: 6px; }
+#viewer h3 { font-size: 1rem; font-weight: 400; margin: 14px 0 6px; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+#viewer h3 b { font-family: var(--display); font-weight: 400; }
+#viewer h3 small { color: var(--text-2); }
+.vsets { display: flex; flex-wrap: wrap; gap: 6px; }
+.vcards { display: flex; flex-wrap: wrap; gap: 6px; }
+.vcards .none { margin: 0; color: var(--text-2); font-size: .9rem; }
+#viewer .tally li { border-color: var(--line); }
+#viewer .close { position: sticky; bottom: 0; background: var(--blanket-2); padding: 10px 18px 14px; text-align: right; border-top: 1px solid var(--line); }
+.wincards { display: grid; gap: 6px; margin: 10px 0 4px; text-align: left; }
+.wgroup { display: flex; align-items: center; gap: 8px; }
+.wgroup > span:first-child { width: 2.2em; font-family: var(--display); color: #5b544a; }
+.wstack { display: flex; flex-wrap: wrap; }
+.wstack .card + .card { margin-left: -8px; }
 
 .floor {
-  position: relative; display: flex; align-items: center; justify-content: center; gap: 14px;
+  position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px;
   margin: 8px 10px; padding: 18px 14px 34px; border-radius: 22px; min-height: calc(var(--floor-w) * 1.6 + 60px);
   background: rgba(28, 30, 18, .16);
   outline: 2px dashed rgba(241, 235, 214, .24); outline-offset: -9px;
 }
 .floor .card { --w: var(--floor-w); }
-.deck { display: grid; justify-items: center; gap: 3px; font: .95rem var(--display); color: var(--text-2); }
+.deckcol { display: flex; align-items: flex-end; gap: 12px; }
+.deck { display: grid; justify-items: center; gap: 3px; font-size: .8rem; color: var(--text-2); white-space: nowrap; }
+.flipslot.empty { visibility: hidden; }
+.card.placeholder { display: block; }
+.menu { position: relative; }
+.menu summary { list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu .pop {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 25; display: grid; justify-items: start; gap: 2px;
+  background: var(--paper); color: var(--ink); border-radius: 12px; padding: 6px; box-shadow: 0 8px 0 rgba(20, 16, 10, .25); min-width: 220px;
+}
+.menu .pop .btn { color: var(--ink); text-decoration: none; width: 100%; text-align: left; border-radius: 8px; padding: .55em .8em; }
+.menu .pop .btn:hover { background: rgba(38, 33, 29, .08); }
 .deck .back { box-shadow: 3px 3px 0 #7e171c, 6px 6px 0 rgba(20, 16, 10, .3); }
 .flipped { display: grid; justify-items: center; gap: 3px; font-size: .8rem; color: var(--gold); }
 .flipped .card { box-shadow: 0 0 0 3px var(--gold); border-radius: calc(var(--w) * .09); }
-.fgroups { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 12px 14px; max-width: 760px; }
+.fgroups { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 12px 14px; }
 .fgroup { position: relative; display: flex; border-radius: 10px; }
 .fgroup .card + .card { margin-left: calc(var(--w) * -.5); }
 .fgroup.match { box-shadow: 0 0 0 3px var(--gold); background: rgba(230, 181, 48, .18); }
@@ -234,7 +300,8 @@ button.card { cursor: pointer; }
   position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
   display: flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--text-2); white-space: nowrap;
 }
-.lastmove .card { --w: 20px; filter: none; }
+.lastmove .card { --w: 26px; filter: none; }
+.lastmove .lm-who { color: var(--text); }
 .lastmove span:first-child { color: var(--text); }
 
 .mine { margin: 0 10px; padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
@@ -341,8 +408,13 @@ button.card { cursor: pointer; }
   .opp { padding: 6px 8px; }
   .opp .piles { gap: 2px 8px; }
   .opp .pile .stack { display: none; }
+  .seecards { display: block; }
+  .opp { padding-bottom: 22px; }
+  .seemine { display: none; }
   .opp .pile .pl { font-size: .8rem; }
-  .floor { margin: 6px 6px; padding: 14px 8px 30px; gap: 8px; }
+  .floor { margin: 6px 6px; padding: 12px 8px 40px; gap: 10px; grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .deckcol { justify-content: center; }
+  .flipslot .card.big { --w: calc(var(--floor-w) * 1.1); }
   .fgroups { gap: 10px 10px; }
   .mine { margin: 0 6px; padding: 6px 8px; }
   .mine .piles { flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 2px; }
@@ -350,7 +422,7 @@ button.card { cursor: pointer; }
   .hand { padding-top: 14px; }
 }
 @media (min-width: 900px) {
-  :root { --hand-w: 86px; --floor-w: 70px; --pile-w: 28px; --opp-w: 22px; }
+  :root { --hand-w: 86px; --floor-w: 70px; --pile-w: 34px; --opp-w: 26px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -360,8 +432,13 @@ button.card { cursor: pointer; }
 </head>
 <body>
 <div id="app"></div>
+<div id="fly" aria-hidden="true"></div>
 <div id="stamps" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<dialog id="viewer" aria-label="Captured cards">
+  <div class="inner"></div>
+  <form method="dialog" class="close"><button class="btn" type="submit">Close</button></form>
+</dialog>
 <dialog id="rules">
   <div class="inner">
     <h2 lang="ko">고스톱 rules</h2>
@@ -385,7 +462,7 @@ button.card { cursor: pointer; }
     <h3>Special plays</h3>
     <ul>
       <li><b lang="ko">쪽</b> (jjok): your card matched nothing, then the flip matched it. Take both, plus 1 junk from each player.</li>
-      <li><b lang="ko">뻑</b> (ppuk): you paired a card, then the flip was the same month. All three stay on the floor. Whoever takes that pile later gets 1 junk from each player (2 each if it was her own pile, 자뻑).</li>
+      <li><b lang="ko">뻑</b> (ppuk): you paired a card, then the flip was the same month. All three stay on the floor. Whoever takes that pile later gets 1 junk from each player (2 each if it was their own pile, 자뻑).</li>
       <li><b lang="ko">따닥</b> (ttadak): two floor cards matched, then the flip was the fourth. Take all four, plus 1 junk from each player.</li>
       <li><b lang="ko">싹쓸이</b> (sweep): you clear the floor. Take 1 junk from each player.</li>
       <li>Jjok, ttadak and sweep don't steal on the very last turn of the round.</li>
@@ -413,7 +490,7 @@ button.card { cursor: pointer; }
 
     <h3>Who pays</h3>
     <ul>
-      <li>Every other player pays the winner her points × any doubles.</li>
+      <li>Every other player pays the winner their points × any doubles.</li>
       <li><b lang="ko">피박</b>: the winner scored with junk and you have 5 junk or fewer (7 with two players). You pay double.</li>
       <li><b lang="ko">광박</b>: the winner scored with brights and you have none. You pay double.</li>
       <li><b lang="ko">멍박</b>: the winner has 7 or more animals. Everyone pays double.</li>
@@ -633,6 +710,7 @@ button.card { cursor: pointer; }
     for (let i = 0; i < r.n; i++) {
       if (i === seat) continue;
       const t = stealPi(r, i, seat, need);
+      t.forEach(id => { mv.from[id] = i; });
       got.push(...t);
     }
     mv.stolen.push(...got);
@@ -640,7 +718,18 @@ button.card { cursor: pointer; }
   }
   function take(r, seat, ids, mv) { r.captured[seat].push(...ids); mv.took.push(...ids); }
 
-  function newMove(seat) { return { seat, played: [], flipped: [], took: [], stolen: [], tags: [] }; }
+  function newMove(st, seat) {
+    st.moves = (st.moves || 0) + 1;
+    return { id: st.moves, seat, played: [], flipped: [], took: [], stolen: [], from: {}, tags: [], frames: [] };
+  }
+  /* Snapshot of the table part-way through a move, so every screen can replay it step by step. */
+  function snap(st, mv, kind, extraFloor, reveal) {
+    const r = st.round;
+    mv.frames.push({
+      kind, floor: r.floor.concat(extraFloor || []), captured: r.captured.map(a => a.slice()),
+      hands: r.hands.map(a => a.slice()), deck: r.deck.length, reveal: reveal || null,
+    });
+  }
 
   function act(st, seat, a) {
     if (!a || typeof a !== 'object') throw err('Unknown action.');
@@ -665,14 +754,14 @@ button.card { cursor: pointer; }
     if (r.deck.length) { drawn = r.deck.shift(); hand.push(drawn); }
     lg(st, `${pname(st, seat)} plays a bonus card and draws a replacement.`);
     ev(st, 'bonus', seat, { cards: [id] });
-    r.last = Object.assign(newMove(seat), { played: [id], took: [id], tags: ['bonus'] });
+    r.last = Object.assign(newMove(st, seat), { played: [id], took: [id], tags: ['bonus'] });
     if (!hand.length && !r.dummies[seat]) return endTurn(st, seat, r.last);
     return st;
   }
 
   function playCard(st, seat, a) {
     const r = st.round, hand = r.hands[seat];
-    const mv = newMove(seat);
+    const mv = newMove(st, seat);
     let P = null;
     if (a.type === 'pass') {
       if (!(r.dummies[seat] > 0)) throw err('You have no free flips left.');
@@ -690,6 +779,7 @@ button.card { cursor: pointer; }
       if (a.bomb) {
         if (same.length !== 3 || fm.length !== 1) throw err('A bomb needs three cards of one month in your hand and the fourth on the floor.');
         same.forEach(h => remove(hand, h));
+        snap(st, mv, 'play', same);
         remove(r.floor, fm[0]);
         mv.played = same.slice();
         take(r, seat, same.concat(fm), mv);
@@ -717,10 +807,11 @@ button.card { cursor: pointer; }
         }
         remove(hand, id);
         mv.played = [id];
-        if (fm.length === 0) { r.floor.push(id); P = { kind: 'placed', m, card: id }; }
-        else if (fm.length === 1) P = { kind: 'pair', m, card: id, target: fm[0], others: [] };
-        else if (fm.length === 2) P = { kind: 'pair', m, card: id, target: t, others: fm.filter(x => x !== t) };
+        if (fm.length === 0) { r.floor.push(id); P = { kind: 'placed', m, card: id }; snap(st, mv, 'play'); }
+        else if (fm.length === 1) { P = { kind: 'pair', m, card: id, target: fm[0], others: [] }; snap(st, mv, 'play', [id]); }
+        else if (fm.length === 2) { P = { kind: 'pair', m, card: id, target: t, others: fm.filter(x => x !== t) }; snap(st, mv, 'play', [id]); }
         else {
+          snap(st, mv, 'play', [id]);
           fm.forEach(f => remove(r.floor, f));
           take(r, seat, [id].concat(fm), mv);
           stackCapture(st, seat, m, mv);
@@ -745,7 +836,7 @@ button.card { cursor: pointer; }
     const own = owner === seat;
     stealAll(st, seat, own ? 2 : 1, mv);
     mv.tags.push(own ? 'jappuk' : 'ppuktake');
-    lg(st, own ? `${pname(st, seat)} takes back her own ppuk (자뻑) and takes 2 junk from each player.`
+    lg(st, own ? `${pname(st, seat)} takes back their own ppuk (자뻑) and takes 2 junk from each player.`
       : `${pname(st, seat)} takes the ppuk pile and 1 junk from each player.`);
     ev(st, own ? 'jappuk' : 'ppuktake', seat, {});
   }
@@ -753,9 +844,11 @@ button.card { cursor: pointer; }
   function flipAndResolve(st, seat, P, mv) {
     const r = st.round;
     let d = null;
+    const pend = P && P.kind === 'pair' ? [P.card] : [];
     while (r.deck.length) {
       const x = r.deck.shift();
       mv.flipped.push(x);
+      snap(st, mv, 'reveal', pend, x);
       if (CARDS[x].bonus) {
         take(r, seat, [x], mv);
         lg(st, `${pname(st, seat)} flips a bonus card and keeps it.`);
@@ -767,13 +860,19 @@ button.card { cursor: pointer; }
     }
     if (d) lg(st, `${pname(st, seat)} flips the ${cardName(d)}.`);
     const lastTurn = r.deck.length === 0;
+    if (d) {
+      const sameMonth = P && P.kind !== 'done' && monthOf(d) === P.m;
+      const fmD = r.floor.filter(f => monthOf(f) === monthOf(d));
+      const willChoose = !sameMonth && fmD.length === 2 && !equivalent(fmD[0], fmD[1]);
+      if (!willChoose) snap(st, mv, 'flip', pend.concat([d]));
+    }
     if (P && d && P.kind !== 'done' && monthOf(d) === P.m) {
       if (P.kind === 'placed') {
         remove(r.floor, P.card);
         take(r, seat, [P.card, d], mv);
         mv.tags.push('jjok');
         if (!lastTurn) stealAll(st, seat, 1, mv);
-        lg(st, `쪽! ${pname(st, seat)} matches her own card${lastTurn ? '' : ' and takes 1 junk from each player'}.`);
+        lg(st, `쪽! ${pname(st, seat)} matches their own card${lastTurn ? '' : ' and takes 1 junk from each player'}.`);
         ev(st, 'jjok', seat, {});
       } else if (P.others.length === 0) {
         r.floor.push(P.card, d);
@@ -823,7 +922,10 @@ button.card { cursor: pointer; }
   function chooseFlip(st, seat, target) {
     const r = st.round, ch = r.choice;
     if (!ch || ch.options.indexOf(target) < 0) throw err('Pick one of the highlighted floor cards.');
-    const mv = r.pendingMove || newMove(seat);
+    const mv = r.pendingMove || newMove(st, seat);
+    st.moves = (st.moves || 0) + 1;
+    mv.id = st.moves;
+    mv.frames = [];
     remove(r.floor, target);
     take(r, seat, [ch.card, target], mv);
     r.choice = null;
@@ -847,7 +949,7 @@ button.card { cursor: pointer; }
     const outOfCards = r.hands[seat].length === 0 && r.dummies[seat] === 0;
     if (sc >= threshold(st) && sc > r.goScore[seat]) {
       if (lastTurn || outOfCards) {
-        lg(st, `${pname(st, seat)} has ${sc} points on her last card, so she stops.`);
+        lg(st, `${pname(st, seat)} has ${sc} points on their last card, so the round stops.`);
         return settle(st, seat, 'auto');
       }
       r.stage = 'goStop';
@@ -966,6 +1068,16 @@ button.card { cursor: pointer; }
     return st;
   }
 
+  function publicMove(mv, seat) {
+    if (!mv) return null;
+    const out = Object.assign({}, mv);
+    out.frames = (mv.frames || []).map(f => ({
+      kind: f.kind, floor: f.floor, captured: f.captured, deck: f.deck, reveal: f.reveal,
+      handCounts: f.hands.map(h => h.length), hand: f.hands[seat] || [],
+    }));
+    return out;
+  }
+
   /* What one player is allowed to see. */
   function viewFor(st, seat) {
     const r = st.round;
@@ -987,7 +1099,7 @@ button.card { cursor: pointer; }
     if (r) {
       Object.assign(v, {
         n: r.n, floor: r.floor, deck: r.deck.length, hand: r.hands[seat] || [], turn: r.turn, first: r.first, stage: r.stage,
-        choice: r.choice, stacks: r.stacks, last: r.last, result: r.result, shaken: r.shaken[seat] || [],
+        choice: r.choice, stacks: r.stacks, last: publicMove(r.last, seat), result: r.result, shaken: r.shaken[seat] || [],
         goScore: r.goScore[seat] || 0,
       });
     }
@@ -1016,227 +1128,351 @@ button.card { cursor: pointer; }
 
 </script>
 <script>
-/* Hwatu card faces, drawn as SVG symbols. Original simplified art in the traditional month motifs. */
+/* Hwatu card faces drawn as SVG symbols, following the traditional compositions of each month.
+   Original drawings (no copied artwork). Korean month order: 11 = paulownia (오동), 12 = rain (비). */
 (function (root) {
   'use strict';
-  const INK = '#26211D', PAPER = '#FBF7EC', RED = '#C42B32', GOLD = '#E6B530', GREEN = '#2F5D3A';
-  const f = (n) => +n.toFixed(1);
+  const INK = '#1d1915', PAPER = '#fffcf3', RED = '#d4252d', RED2 = '#a8141c', GOLD = '#f2b81f',
+    GREEN = '#2b6a37', GREEN2 = '#1b4a28', PINK = '#f7b2c1', PURPLE = '#5a3c98', BLUE = '#1f4fa3', BROWN = '#7a3f1e';
+  const f = (n) => +(+n).toFixed(1);
+  const OL = (w) => `stroke="${INK}" stroke-width="${w || 1.3}" stroke-linejoin="round" stroke-linecap="round"`;
   const C = (cx, cy, r, fill, x) => `<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${fill}" ${x || ''}/>`;
-  const E = (cx, cy, rx, ry, fill, rot, x) => `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${fill}"${rot ? ` transform="rotate(${rot} ${f(cx)} ${f(cy)})"` : ''} ${x || ''}/>`;
+  const E = (cx, cy, rx, ry, fill, rot, x) => `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry)}" fill="${fill}"${rot ? ` transform="rotate(${f(rot)} ${f(cx)} ${f(cy)})"` : ''} ${x || ''}/>`;
   const P = (d, fill, x) => `<path d="${d}" fill="${fill}" ${x || ''}/>`;
   const S = (d, stroke, w, x) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x || ''}/>`;
   const R = (x, y, w, h, fill, rx, extra) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx || 0}" fill="${fill}" ${extra || ''}/>`;
   const G = (inner, t) => `<g${t ? ` transform="${t}"` : ''}>${inner}</g>`;
+  const T = (x, y, txt, size, fill, extra) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="${fill}" ${extra || ''}>${txt}</text>`;
+  const HAN = `font-family="'Black Han Sans','Noto Sans KR','Apple SD Gothic Neo',sans-serif"`;
 
-  function blossom(cx, cy, r, petal, center) {
+  /* ---------- scenery ---------- */
+  // Red cloud band (kasumi) with rounded lobes, a hallmark of hwatu backgrounds.
+  function band(y, h, col, lobes) {
+    lobes = lobes || 4;
+    const w = 100 / lobes;
+    let top = `M0 ${y + h / 2}`;
+    for (let i = 0; i < lobes; i++) top += ` Q${f(i * w + w / 2)} ${f(y - h * 0.35)} ${f((i + 1) * w)} ${f(y + h * 0.25)}`;
+    let bot = '';
+    for (let i = lobes; i > 0; i--) bot += ` Q${f(i * w - w / 2)} ${f(y + h * 1.35)} ${f((i - 1) * w)} ${f(y + h * 0.75)}`;
+    return P(`${top} L100 ${y + h} ${bot} Z`, col || RED, OL(1.1));
+  }
+  function ground(col, hgt) {
+    const y = 160 - (hgt || 30);
+    return P(`M0 160 L0 ${y + 6} Q22 ${y - 10} 46 ${y + 4} Q70 ${y + 16} 100 ${y - 4} L100 160 Z`, col || RED, OL(1.2));
+  }
+  function hill(fill, sky) {
+    return (sky ? R(0, 0, 100, 160, sky) : '') +
+      P('M0 96 Q18 70 40 76 Q58 80 70 66 Q84 52 100 58 L100 160 L0 160 Z', fill || INK, OL(1.2));
+  }
+  function grassLines(col, y0) {
+    let o = '';
+    for (let i = 0; i < 12; i++) {
+      const x = 6 + i * 8;
+      o += S(`M${x} 158 Q${x + (i % 2 ? 4 : -2)} ${y0 + 30} ${x + (i % 2 ? 10 : -6)} ${y0 + (i % 3) * 8}`, col, 0.9);
+    }
+    return o;
+  }
+
+  /* ---------- plants ---------- */
+  function needleFan(cx, cy, r, rot) {
+    // a pine needle cluster: a half-disc fan of fine needles
+    let o = P(`M${f(cx - r)} ${f(cy)} A${r} ${f(r * 0.8)} 0 0 1 ${f(cx + r)} ${f(cy)} Z`, GREEN2, OL(1.2));
+    for (let i = 1; i < 10; i++) {
+      const a = Math.PI * (i / 10);
+      o += S(`M${f(cx)} ${f(cy)} L${f(cx - Math.cos(a) * r * 0.92)} ${f(cy - Math.sin(a) * r * 0.74)}`, '#5fa05a', 0.9);
+    }
+    return G(o, rot ? `rotate(${rot} ${cx} ${cy})` : '');
+  }
+  function pine(v) {
+    const trunk = S('M8 160 Q20 130 18 108 Q16 84 34 70 Q50 58 74 52', '#3b2416', 6) + S('M8 160 Q20 130 18 108 Q16 84 34 70 Q50 58 74 52', '#6b4428', 3.2) +
+      S('M20 104 Q40 100 58 108 Q70 114 84 108', '#3b2416', 3.6) + S('M34 72 Q30 54 40 40', '#3b2416', 3);
+    const fans = [[40, 40, 15, -10], [74, 52, 17, 8], [84, 108, 15, 0], [56, 106, 13, -6], [18, 106, 14, -14], [30, 70, 12, -20]];
+    if (v) fans.push([62, 26, 12, 12]);
+    return trunk + fans.map(([x, y, r, a]) => needleFan(x, y, r, a)).join('');
+  }
+  function blossom(cx, cy, r, petal, center, outline) {
     let o = '';
     for (let i = 0; i < 5; i++) {
       const a = (i * 72 - 90) * Math.PI / 180;
-      o += C(cx + Math.cos(a) * r * 0.58, cy + Math.sin(a) * r * 0.58, r * 0.5, petal);
+      o += C(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, r * 0.52, petal, outline === false ? '' : OL(0.9));
     }
-    return o + C(cx, cy, r * 0.3, center);
+    return o + C(cx, cy, r * 0.3, center) + C(cx, cy, r * 0.12, GOLD);
   }
-  function tuft(cx, cy, w, col, hi) {
-    const h = w * 0.5;
-    let o = P(`M${f(cx - w / 2)} ${f(cy)} Q${f(cx)} ${f(cy - h * 2)} ${f(cx + w / 2)} ${f(cy)} Z`, col);
-    for (let i = 1; i < 6; i++) o += S(`M${f(cx)} ${f(cy)} L${f(cx - w / 2 + i * w / 6)} ${f(cy - h * 0.85)}`, hi, 1.3);
-    return o;
+  function plumBranch() {
+    return S('M4 150 Q24 128 20 104 Q16 78 38 60 Q58 44 92 26', '#2a1a12', 5) + S('M24 104 Q46 104 62 116', '#2a1a12', 3.2) +
+      S('M38 62 Q36 44 48 30', '#2a1a12', 2.6) + S('M62 46 L74 58', '#2a1a12', 2.2);
   }
-  function strand(x0, y0, len, sway, col, n, leafCol) {
-    const p1x = x0 + sway, p1y = y0 + len / 2, p2x = x0 + sway * 0.4, p2y = y0 + len;
-    let o = S(`M${x0} ${y0} Q${f(p1x)} ${f(p1y)} ${f(p2x)} ${f(p2y)}`, col, 1.4);
+  function plum(v) {
+    const pts = [[20, 100], [38, 60], [48, 30], [70, 40], [90, 28], [62, 116], [74, 58], [30, 130]];
+    if (v) pts.push([14, 72], [84, 90]);
+    return plumBranch() + pts.map(([x, y], i) => blossom(x, y, 9.5, i % 3 === 2 ? '#e8414c' : RED, '#8e0f17')).join('') +
+      [[52, 36], [82, 34], [44, 106], [18, 120]].map(([x, y]) => C(x, y, 2.6, RED, OL(0.8))).join('');
+  }
+  function cherryCluster(cx, cy, s) {
+    const pts = [[0, 0], [-12, 6], [12, 6], [-6, -9], [7, -9], [0, 12]];
+    return pts.map(([x, y], i) => blossom(cx + x * s, cy + y * s, 8.5 * s, i % 2 ? '#ffffff' : PINK, '#d2475f')).join('');
+  }
+  function cherry(v) {
+    return band(56, 16, RED) + cherryCluster(26, 26, 1) + cherryCluster(74, 22, 1) + cherryCluster(50, 92, v ? 1.1 : 0.9) +
+      (v ? cherryCluster(20, 126, 0.85) + cherryCluster(80, 124, 0.85) : band(128, 14, RED, 3));
+  }
+  function hangingStrand(x0, len, col, leafCol, sway, dots) {
+    let o = S(`M${x0} 0 Q${x0 + sway} ${len * 0.5} ${x0 + sway * 0.3} ${len}`, col, 1.3);
+    const n = Math.floor(len / 9);
     for (let i = 1; i <= n; i++) {
-      const t = i / (n + 1), u = 1 - t;
-      const x = u * u * x0 + 2 * u * t * p1x + t * t * p2x, y = u * u * y0 + 2 * u * t * p1y + t * t * p2y;
-      o += E(x - 3.2, y, 3.6, 1.9, leafCol || col, -35) + E(x + 3.2, y + 1, 3.6, 1.9, leafCol || col, 35);
+      const t = i / (n + 1), x = x0 + sway * (2 * t * (1 - t)) + sway * 0.3 * t * t, y = len * t;
+      o += E(x - 3.6, y, 4.2, 1.9, leafCol, -40) + E(x + 3.6, y + 1.5, 4.2, 1.9, leafCol, 40);
+      if (dots && i % 3 === 0) o += C(x + 5, y + 4, 1.8, RED);
     }
     return o;
   }
-  function maple(cx, cy, r, col, rot) {
-    const pts = [];
-    for (let i = 0; i < 10; i++) {
-      const a = (i * 36 - 90) * Math.PI / 180, rr = i % 2 ? r * 0.42 : r * (i === 4 || i === 6 ? 0.8 : 1);
-      pts.push(`${f(cx + Math.cos(a) * rr)} ${f(cy + Math.sin(a) * rr)}`);
-    }
-    return G(P(`M${pts.join(' L')} Z`, col) + S(`M${f(cx)} ${f(cy)} L${f(cx)} ${f(cy + r * 1.25)}`, col, 1.4), rot ? `rotate(${rot} ${f(cx)} ${f(cy)})` : '');
+  function wisteria(v) {
+    return [8, 24, 40, 56, 72, 88].map((x, i) => hangingStrand(x, 74 + ((i + v) % 3) * 24, INK, INK, i % 2 ? 7 : -6, true)).join('') +
+      (v ? '' : ground(RED, 22));
   }
-  function mum(cx, cy, r, petal, center) {
-    let o = '';
-    for (let i = 0; i < 14; i++) {
-      const a = f(i * 360 / 14);
-      o += `<ellipse cx="${f(cx)}" cy="${f(cy - r * 0.55)}" rx="${f(r * 0.17)}" ry="${f(r * 0.5)}" fill="${petal}" transform="rotate(${a} ${f(cx)} ${f(cy)})"/>`;
-    }
-    return o + C(cx, cy, r * 0.32, center);
-  }
-  function peony(cx, cy, r) {
-    let o = C(cx, cy, r, '#9E1B2B');
-    for (let i = 0; i < 7; i++) {
-      const a = (i * 360 / 7) * Math.PI / 180;
-      o += C(cx + Math.cos(a) * r * 0.55, cy + Math.sin(a) * r * 0.55, r * 0.5, '#C9283A');
-    }
-    return o + C(cx, cy, r * 0.45, '#E0485A') + C(cx, cy, r * 0.18, GOLD);
-  }
-  function iris(cx, cy, s) {
-    return E(cx, cy - 5 * s, 3.2 * s, 7 * s, '#5B4BA0') + E(cx - 5 * s, cy, 3 * s, 6 * s, '#7462B8', -50) +
-      E(cx + 5 * s, cy, 3 * s, 6 * s, '#7462B8', 50) + C(cx, cy, 2 * s, GOLD);
-  }
-  function blades(x, n, col) {
+  function irisLeaves(n) {
     let o = '';
     for (let i = 0; i < n; i++) {
-      const bx = x + i * 9, top = 40 + (i % 3) * 14, lean = (i % 2 ? 1 : -1) * (6 + i * 2);
-      o += P(`M${bx - 2.5} 156 Q${bx + lean / 2} ${(156 + top) / 2} ${bx + lean} ${top} Q${bx + lean / 2 + 2} ${(156 + top) / 2} ${bx + 2.5} 156 Z`, col);
+      const x = 8 + i * (86 / (n - 1)), top = 44 + ((i * 37) % 40), lean = (i % 2 ? 1 : -1) * (4 + (i % 3) * 3);
+      o += P(`M${f(x - 3)} 160 Q${f(x + lean)} ${f((160 + top) / 2)} ${f(x + lean * 1.6)} ${f(top)} Q${f(x + lean + 2)} ${f((160 + top) / 2)} ${f(x + 3)} 160 Z`, GREEN, OL(1));
     }
     return o;
   }
-  function willow(x0, len, col) {
-    return S(`M${x0} 6 Q${x0 + 14} ${6 + len * 0.5} ${x0 + 4} ${6 + len}`, col, 1.3) +
-      [0.25, 0.45, 0.65, 0.85].map(t => E(x0 + 8 + 4 * Math.sin(t * 3), 6 + len * t, 2, 4.5, col, 20)).join('');
+  function irisFlower(cx, cy, s) {
+    return E(cx - 6 * s, cy + 2 * s, 4 * s, 8 * s, PURPLE, -35, OL(0.9)) + E(cx + 6 * s, cy + 2 * s, 4 * s, 8 * s, PURPLE, 35, OL(0.9)) +
+      E(cx, cy - 6 * s, 3.4 * s, 8 * s, '#7d5cc4', 0, OL(0.9)) + E(cx, cy + 4 * s, 2 * s, 3 * s, GOLD);
   }
-  function rainLines() {
+  function iris(v) {
+    return irisLeaves(9) + irisFlower(28, 40 + v * 8, 1.15) + irisFlower(70, 32, 1.05) + irisFlower(52, 70, 0.95) + (v ? irisFlower(84, 74, 0.85) : '');
+  }
+  function peonyFlower(cx, cy, r) {
     let o = '';
-    for (let i = 0; i < 9; i++) o += S(`M${10 + i * 10} ${10 + (i % 3) * 12} l-4 14`, INK, 1.1, 'opacity=".55"');
+    for (let i = 0; i < 9; i++) { const a = i * 40 * Math.PI / 180; o += C(cx + Math.cos(a) * r * 0.62, cy + Math.sin(a) * r * 0.62, r * 0.46, RED, OL(1)); }
+    o += C(cx, cy, r * 0.62, '#e0434f', OL(0.9));
+    for (let i = 0; i < 6; i++) { const a = (i * 60 + 30) * Math.PI / 180; o += C(cx + Math.cos(a) * r * 0.3, cy + Math.sin(a) * r * 0.3, r * 0.26, '#f2707a'); }
+    return o + C(cx, cy, r * 0.17, GOLD, OL(0.8));
+  }
+  function peonyLeaf(cx, cy, s, rot) {
+    return G(P(`M0 0 Q${10 * s} ${-10 * s} ${24 * s} 0 Q${10 * s} ${10 * s} 0 0 Z`, '#163b33', OL(1)) + S(`M2 0 L${20 * s} 0`, '#3f8a6e', 0.9), `translate(${cx} ${cy}) rotate(${rot})`);
+  }
+  function peony(v) {
+    return peonyLeaf(10, 128, 1.3, -20) + peonyLeaf(52, 140, 1.3, -10) + peonyLeaf(60, 116, 1.2, -40) + peonyLeaf(14, 98, 1.1, 20) +
+      peonyLeaf(70, 150, 1.1, -5) + peonyFlower(v ? 34 : 48, v ? 74 : 84, 22) + (v ? peonyFlower(72, 104, 15) : '');
+  }
+  function clover(v) {
+    return [6, 22, 38, 54, 70, 86].map((x, i) => hangingStrand(x, 70 + ((i + v) % 3) * 26, '#3a1c12', i % 2 ? RED : '#e0502f', i % 2 ? -7 : 8, false)).join('') +
+      (v ? '' : ground(RED2, 20));
+  }
+  function mum(cx, cy, r, petal, center) {
+    let o = C(cx, cy, r, petal, OL(1.1));
+    for (let i = 0; i < 16; i++) {
+      const a = f(i * 22.5);
+      o += `<ellipse cx="${f(cx)}" cy="${f(cy - r * 0.6)}" rx="${f(r * 0.16)}" ry="${f(r * 0.42)}" fill="${petal}" ${OL(0.6)} transform="rotate(${a} ${f(cx)} ${f(cy)})"/>`;
+    }
+    return o + C(cx, cy, r * 0.36, center, OL(0.8));
+  }
+  function mumLeaf(cx, cy, s, rot) {
+    return G(P(`M0 0 Q${6 * s} ${-9 * s} ${14 * s} ${-4 * s} Q${12 * s} ${2 * s} ${18 * s} ${4 * s} Q${8 * s} ${10 * s} 0 0 Z`, GREEN, OL(1)), `translate(${cx} ${cy}) rotate(${rot})`);
+  }
+  function chrysanthemum(v) {
+    return S('M30 160 Q34 130 40 102 M66 160 Q64 128 62 98 M50 160 Q50 140 52 120', GREEN2, 2.4) +
+      mumLeaf(18, 132, 1.3, -20) + mumLeaf(66, 140, 1.3, -30) + mumLeaf(40, 118, 1.1, 10) + mumLeaf(60, 112, 1.1, -60) +
+      mum(40, 96, 17, GOLD, '#d96b13') + mum(66, v ? 64 : 72, 14, RED, GOLD) + mum(22, v ? 54 : 62, 11, '#ffffff', GOLD) + (v ? mum(78, 30, 10, GOLD, '#d96b13') : '');
+  }
+  function mapleLeaf(cx, cy, r, col, rot) {
+    const pts = [];
+    const lob = [1, 0.42, 0.95, 0.4, 0.72, 0.35, 0.72, 0.4, 0.95, 0.42];
+    for (let i = 0; i < 10; i++) { const a = (i * 36 - 90) * Math.PI / 180; pts.push(`${f(cx + Math.cos(a) * r * lob[i])} ${f(cy + Math.sin(a) * r * lob[i])}`); }
+    return G(P(`M${pts.join(' L')} Z`, col, OL(0.9)) + S(`M${f(cx)} ${f(cy)} L${f(cx)} ${f(cy + r * 1.1)}`, INK, 1), rot ? `rotate(${rot} ${f(cx)} ${f(cy)})` : '');
+  }
+  function maple(v) {
+    const leaves = [[72, 22, 12, -10], [50, 44, 13, 15], [80, 62, 11, 30], [30, 70, 12, -20], [60, 92, 12, 10], [20, 112, 11, 25], [74, 120, 10, -15], [40, 140, 10, 5]];
+    return S('M98 4 Q66 30 58 70 Q50 110 22 158', '#2a1a12', 3.6) + S('M58 70 Q76 76 86 66 M52 100 Q36 96 24 108', '#2a1a12', 2.2) +
+      leaves.slice(0, v ? 8 : 7).map(([x, y, r, a], i) => mapleLeaf(x, y, r, i % 3 === 0 ? '#e8791f' : i % 3 === 1 ? RED : '#c23a1c', a)).join('');
+  }
+  function paulowniaLeaf(cx, cy, s, rot, col) {
+    return G(P(`M0 0 C${-14 * s} ${-4 * s} ${-16 * s} ${-22 * s} 0 ${-26 * s} C${16 * s} ${-22 * s} ${14 * s} ${-4 * s} 0 0 Z`, col || INK, OL(1)) +
+      S(`M0 -2 L0 ${-22 * s} M0 ${-10 * s} L${-7 * s} ${-16 * s} M0 ${-10 * s} L${7 * s} ${-16 * s}`, '#4d7a3c', 0.9), `translate(${cx} ${cy}) rotate(${rot})`);
+  }
+  function paulownia(v, bg) {
+    let o = bg ? R(0, 0, 100, 160, bg) : '';
+    o += S('M50 120 L50 46', INK, 2.4) + S('M50 92 L38 80 M50 78 L62 66', INK, 1.6);
+    const buds = [[50, 44], [44, 52], [56, 52], [50, 60], [38, 78], [33, 72], [62, 64], [67, 58], [45, 68], [55, 72]];
+    buds.forEach(([x, y], i) => { o += E(x, y, 4, 5, i % 2 ? '#b98ad0' : '#ecd2f2', 0, OL(0.8)); });
+    if (v) o += C(50, 36, 3, '#ecd2f2', OL(0.7));
+    o += paulowniaLeaf(22, 160, 2.4, -40) + paulowniaLeaf(78, 160, 2.4, 40) + paulowniaLeaf(50, 166, 2.3, 0, '#2c2722');
     return o;
   }
-  function hill(fill) {
-    return P('M6 92 Q30 58 56 70 Q78 80 94 64 L94 154 L6 154 Z', fill || INK);
+  function willowStrands(xs, col) {
+    return xs.map((x, i) => {
+      const len = 110 + (i % 3) * 18, sway = i % 2 ? 10 : -8;
+      let o = S(`M${x} 0 Q${x + sway} ${len * 0.5} ${x + sway * 0.4} ${len}`, col, 1.4);
+      for (let k = 1; k < 7; k++) {
+        const t = k / 7, xx = x + sway * 2 * t * (1 - t) + sway * 0.4 * t * t;
+        o += E(xx + (k % 2 ? 3 : -3), len * t, 1.8, 5, '#5b9a4f', k % 2 ? 25 : -25, OL(0.5));
+      }
+      return o;
+    }).join('');
   }
-  function grass(col) {
+  function rainStreaks(col) {
     let o = '';
-    for (let i = 0; i < 9; i++) o += S(`M${12 + i * 9} 152 q${i % 2 ? 3 : -3} -18 ${i % 2 ? 7 : -5} -30`, col, 1.2);
+    for (let i = 0; i < 12; i++) o += S(`M${8 + i * 8} ${6 + (i % 4) * 10} l-5 16`, col || INK, 1, 'opacity=".6"');
     return o;
   }
 
-  /* --- type overlays --- */
+  /* ---------- animals & features ---------- */
+  const crane = () => G(
+    P('M26 126 Q34 102 58 104 Q72 106 74 116 Q60 132 26 126 Z', '#ffffff', OL(1.3)) +
+    P('M24 126 L10 136 L18 128 L8 130 L26 120 Z', INK, OL(0.8)) +
+    P('M44 112 Q50 104 60 108 L54 118 Z', INK) +
+    S('M70 110 Q80 96 76 78', INK, 4) + S('M70 110 Q80 96 76 78', '#ffffff', 2) +
+    C(76, 76, 4.6, '#ffffff', OL(1.1)) + C(76, 72.6, 2.4, RED) + C(77.5, 76, 0.9, INK) +
+    P('M80 76 L92 80 L80 79 Z', GOLD, OL(0.7)) +
+    S('M46 128 L44 150 L40 154 M56 128 L58 150 L62 154', INK, 1.8));
+  const warbler = () => G(
+    E(50, 88, 15, 9.5, '#7f9a2c', -18, OL(1.2)) + E(46, 92, 9, 4.5, '#d8d36a', -18) + C(63, 80, 7, '#7f9a2c', OL(1.2)) +
+    P('M69 79 L77 81 L69 83 Z', INK) + C(65, 78.5, 1.4, INK) + C(65.4, 78.1, 0.5, '#fff') +
+    P('M36 94 L18 104 L22 98 L16 100 L36 88 Z', '#5d7320', OL(1)) + S('M48 97 L46 104 M54 96 L54 103', INK, 1.4));
+  const curtain = () => {
+    let o = P('M0 96 Q12 88 25 96 Q38 88 50 96 Q62 88 75 96 Q88 88 100 96 L100 160 L0 160 Z', RED, OL(1.3));
+    for (let i = 0; i < 5; i++) o += R(6 + i * 20, 100, 8, 60, '#ffffff', 0, 'opacity=".95"');
+    for (let i = 0; i < 4; i++) o += C(20 + i * 20, 128, 6, '#ffffff', OL(0.9)) + C(20 + i * 20, 128, 3, GOLD);
+    o += S('M0 96 Q12 88 25 96 Q38 88 50 96 Q62 88 75 96 Q88 88 100 96', GOLD, 2.4);
+    for (let i = 0; i < 5; i++) o += S(`M${12 + i * 20} 96 L${12 + i * 20} 108`, INK, 1.6) + C(12 + i * 20, 110, 2.2, GOLD, OL(0.7));
+    return o;
+  };
+  const cuckoo = () => R(0, 0, 100, 60, RED) + P('M0 60 Q50 72 100 60 L100 62 Q50 74 0 62 Z', INK) +
+    C(80, 22, 13, GOLD, OL(1)) + C(86, 17, 11, RED) +
+    G(P('M24 50 Q40 34 58 42 L80 30 L70 48 Q58 60 38 58 Z', INK, OL(1)) + E(50, 52, 10, 4, RED, -10) + C(62, 41, 1.4, '#fff') + P('M64 40 L70 39 L65 43 Z', GOLD));
+  const bridge = () => {
+    let o = S('M0 140 Q50 120 100 136', '#5aa0d8', 6, 'opacity=".55"');
+    for (let i = 0; i < 4; i++) {
+      const x = 4 + i * 24, y = 128 - i * 14;
+      o += P(`M${x} ${y} L${x + 26} ${y - 7} L${x + 28} ${y + 3} L${x + 2} ${y + 10} Z`, '#8c5a2d', OL(1.1)) +
+        S(`M${x + 9} ${y - 2} L${x + 11} ${y + 7} M${x + 18} ${y - 4} L${x + 20} ${y + 5}`, INK, 0.8) +
+        S(`M${x + 4} ${y + 9} L${x + 4} ${y + 18} M${x + 24} ${y + 3} L${x + 24} ${y + 12}`, INK, 1.4);
+    }
+    return o;
+  };
+  const butterfly = (cx, cy, s, a, b) => G(
+    E(cx - 7 * s, cy - 4 * s, 8 * s, 5.5 * s, a, -30, OL(1)) + E(cx + 7 * s, cy - 4 * s, 8 * s, 5.5 * s, a, 30, OL(1)) +
+    E(cx - 5 * s, cy + 5 * s, 4.6 * s, 4 * s, b, 30, OL(1)) + E(cx + 5 * s, cy + 5 * s, 4.6 * s, 4 * s, b, -30, OL(1)) +
+    C(cx - 8 * s, cy - 5 * s, 1.8 * s, INK) + C(cx + 8 * s, cy - 5 * s, 1.8 * s, INK) +
+    S(`M${cx} ${cy - 8 * s} L${cx} ${cy + 8 * s} M${cx} ${cy - 8 * s} l-3 -5 M${cx} ${cy - 8 * s} l3 -5`, INK, 1.6 * s));
+  const boar = () => G(
+    P('M18 128 Q16 104 44 100 Q70 98 80 110 L92 116 L90 126 L78 130 Q60 140 30 138 Q18 136 18 128 Z', '#7a4a22', OL(1.3)) +
+    S('M26 104 Q46 96 70 102', '#4a2a10', 3) + C(88, 120, 2.6, '#3a1d0a') + S('M84 127 q3 4 0 7', '#fff', 1.8) +
+    P('M68 100 L72 90 L76 102 Z', '#4a2a10', OL(0.8)) + C(78, 113, 1.6, INK) + C(78.4, 112.6, 0.5, '#fff') +
+    S('M26 136 L22 152 M38 138 L36 154 M60 137 L64 153 M72 133 L78 150', '#4a2a10', 4) + P('M18 118 L8 112 L16 124 Z', '#4a2a10'));
+  const geese = () => [[20, 30, 1], [50, 18, 1.15], [76, 40, 0.9]].map(([x, y, s]) =>
+    G(P(`M0 0 Q${6 * s} ${-8 * s} ${14 * s} ${-2 * s} Q${20 * s} ${-9 * s} ${28 * s} 0 Q${20 * s} ${-3 * s} ${14 * s} ${2 * s} Q${6 * s} ${-3 * s} 0 0 Z`, INK) + C(14 * s, 0, 2.2 * s, INK), `translate(${x - 14 * s} ${y})`)).join('');
+  const cup = () => G(
+    P('M20 100 Q50 92 80 100 Q78 126 50 132 Q22 126 20 100 Z', RED, OL(1.4)) + E(50, 100, 30, 6.5, '#e64b55', 0, OL(1.2)) +
+    R(42, 131, 16, 6, RED, 1, OL(1)) + R(34, 136, 32, 6, RED, 2, OL(1)) +
+    C(50, 116, 8.5, GOLD, OL(0.9)) + T(50, 120.5, '壽', 11, RED, `font-weight="700" font-family="'Noto Serif KR','Songti SC',serif"`));
+  const deer = () => G(
+    P('M20 116 Q22 100 46 100 Q62 100 66 108 L64 122 Q44 128 24 124 Z', '#a45f2a', OL(1.3)) +
+    P('M58 106 Q66 86 70 74 L78 76 Q76 92 66 112 Z', '#a45f2a', OL(1.2)) + E(76, 70, 8, 5, '#a45f2a', -25, OL(1.1)) +
+    C(77, 68, 1.4, INK) + P('M70 66 L66 60 L72 63 Z', '#a45f2a', OL(0.8)) +
+    S('M74 64 L68 46 M71 54 L64 50 M68 46 L64 40 M78 64 L84 48 M82 54 L88 50 M84 48 L88 42', '#4e2b12', 2) +
+    S('M26 122 L24 150 M34 124 L34 152 M56 122 L58 150 M62 118 L68 146', '#6e3d17', 2.8) +
+    [[32, 108], [42, 104], [50, 110], [38, 114]].map(([x, y]) => C(x, y, 2, '#fff3dc')).join(''));
+  const phoenix = () => G(
+    S('M44 60 Q16 76 8 118', RED, 6) + S('M48 64 Q30 96 28 136', '#2b8a4f', 6) + S('M52 66 Q50 100 56 142', GOLD, 6) +
+    S('M44 60 Q16 76 8 118 M48 64 Q30 96 28 136 M52 66 Q50 100 56 142', INK, 0.8, 'opacity=".4"') +
+    C(8, 118, 4.5, BLUE, OL(1)) + C(28, 136, 4.5, RED, OL(1)) + C(56, 142, 4.5, BLUE, OL(1)) +
+    P('M40 64 Q50 40 70 36 Q82 36 80 46 Q70 54 54 72 Z', '#2b8a4f', OL(1.2)) + P('M54 50 Q64 40 76 42 Q70 50 58 60 Z', GOLD) +
+    C(76, 38, 7, GOLD, OL(1.1)) + C(78, 37, 1.5, INK) + P('M83 37 L92 40 L83 42 Z', RED, OL(0.8)) +
+    P('M70 32 L72 22 L76 32 Z M76 32 L82 24 L80 34 Z', RED, OL(0.8)));
+  const rainMan = () => G(
+    R(0, 112, 100, 48, '#1f3e7a') + S('M0 128 Q30 120 60 130 Q80 136 100 126', '#79b6e8', 2) + S('M0 142 Q40 134 70 144', '#79b6e8', 2) +
+    P('M22 58 Q50 26 84 52 Z', GOLD, OL(1.3)) + S('M53 40 L46 108', INK, 2.2) +
+    S('M30 54 L53 40 M42 49 L53 40 M66 46 L53 40 M76 50 L53 40', INK, 0.8) +
+    C(48, 70, 6, '#fde6cc', OL(1.1)) + P('M42 66 Q48 60 54 66 L54 64 Q48 58 42 64 Z', INK) +
+    P('M38 78 Q48 72 60 80 L64 120 L34 120 Z', RED, OL(1.2)) + P('M44 80 L48 118 L52 80 Z', '#ffffff', 'opacity=".85"') +
+    S('M40 120 L38 134 M56 120 L58 134', INK, 2.2) + P('M30 134 L46 134 L44 139 L32 139 Z', '#7a3f1e', OL(0.8)) +
+    G(E(0, 0, 7, 4.6, '#4fa04a', 0, OL(1)) + C(-3, -3, 1.6, '#fff', OL(0.5)) + C(3, -3, 1.6, '#fff', OL(0.5)) + S('M-6 3 l-4 4 M6 3 l4 4', '#4fa04a', 2), 'translate(78 104) rotate(-25)'));
+  const swallow = () => G(P('M16 82 Q38 66 56 72 L84 50 L74 74 Q62 88 40 90 L22 104 L28 90 Z', INK, OL(1)) +
+    E(54, 79, 6, 3.4, RED, -20) + C(64, 70, 1.3, '#fff') + P('M66 68 L72 66 L68 71 Z', GOLD));
+  const thunder = () => R(0, 0, 100, 160, '#211c18') + band(18, 14, RED, 3) + band(118, 12, RED, 3) +
+    [[26, 62], [74, 62], [50, 92]].map(([x, y]) => C(x, y, 13, RED, `stroke="${GOLD}" stroke-width="2.4"`) + C(x, y, 7, '#211c18', `stroke="${GOLD}" stroke-width="1.6"`) + C(x, y, 2.6, GOLD)).join('') +
+    P('M58 40 L40 78 L52 78 L40 112 L68 70 L56 70 L66 40 Z', GOLD, OL(1)) + willowStrands([10, 90], '#5b9a4f');
+
+  /* ---------- overlays ---------- */
   function gwangBadge() {
-    return C(21, 22, 12.5, RED, `stroke="${PAPER}" stroke-width="1.6"`) +
-      `<text x="21" y="27.5" text-anchor="middle" font-size="15" font-weight="700" fill="${PAPER}" font-family="'Noto Serif KR','Noto Serif CJK KR','Songti SC',serif">光</text>`;
+    return C(19, 20, 12, RED, `stroke="${PAPER}" stroke-width="2"`) + C(19, 20, 12, 'none', OL(0.8)) +
+      T(19, 25.2, '光', 14.5, PAPER, `font-weight="700" font-family="'Noto Serif KR','Noto Serif CJK KR','Songti SC',serif"`);
   }
   function ribbon(kind) {
-    const col = kind === 'cheong' ? '#2C4F9C' : RED;
-    let o = G(P('M46 16 L64 16 L66 104 L60 98 L54 104 L50 98 Z', col) +
-      P('M46 16 L64 16 L64 22 L46 22 Z', '#00000022'), 'rotate(-6 55 60)');
+    const col = kind === 'cheong' ? BLUE : RED;
     const label = kind === 'hong' ? '홍단' : kind === 'cheong' ? '청단' : '';
+    let o = P('M44 10 L66 10 L66 104 L60 97 L55 106 L50 97 L44 104 Z', col, OL(1.3)) + R(44, 10, 22, 6, '#00000030');
     if (label) {
-      o += G(`<text x="56" y="44" text-anchor="middle" font-size="12" font-family="'Black Han Sans','Noto Sans KR',sans-serif" fill="${INK}">${label[0]}</text>` +
-        `<text x="56" y="60" text-anchor="middle" font-size="12" font-family="'Black Han Sans','Noto Sans KR',sans-serif" fill="${INK}">${label[1]}</text>`, 'rotate(-6 55 60)');
+      o += R(48.5, 30, 13, 40, PAPER, 1.5, 'opacity=".95"') +
+        T(55, 47, label[0], 11.5, INK, HAN) + T(55, 64, label[1], 11.5, INK, HAN);
     }
-    if (kind === 'rain') o += G(S('M50 34 l10 6 l-10 6 l10 6 l-10 6 l10 6', INK, 2), 'rotate(-6 55 60)');
-    return o;
+    if (kind === 'rain') o += S('M48 30 l14 7 l-14 7 l14 7 l-14 7 l14 7', INK, 2.2);
+    return G(o, 'rotate(-8 55 58)');
   }
-  function doubleBadge(n) {
-    return C(81, 142, 10, GOLD, `stroke="${INK}" stroke-width="1.4"`) +
-      `<text x="81" y="147" text-anchor="middle" font-size="14" font-family="'Black Han Sans',sans-serif" fill="${INK}">${n}</text>`;
+  function doubleBadge() {
+    return R(70, 140, 24, 14, GOLD, 7, OL(1.2)) + T(82, 151, '쌍피', 8.5, INK, HAN);
   }
 
-  /* --- animals and features --- */
-  const crane = () => G(
-    P('M30 122 Q40 100 62 106 Q72 110 70 120 Q56 130 30 122 Z', '#FFFFFF', `stroke="${INK}" stroke-width="1.2"`) +
-    P('M28 122 L16 128 L30 116 Z', INK) + S('M66 108 Q74 96 72 82', INK, 3.2) + C(72, 80, 4.2, '#FFFFFF', `stroke="${INK}" stroke-width="1"`) +
-    C(72, 76.5, 2.2, RED) + S('M75 81 L86 84', '#C98B2B', 1.6) + S('M48 126 L46 150 M56 126 L58 150', INK, 1.6));
-  const warbler = () => G(E(48, 92, 15, 9, '#9AA136', -18) + C(61, 84, 6.5, '#9AA136') + P('M66 83 L73 85 L66 87 Z', INK) +
-    C(62.5, 82.5, 1.3, INK) + P('M34 98 L20 106 L36 92 Z', '#6E7428') + E(46, 94, 8, 4, '#C9CF6A', -18));
-  const curtain = () => {
-    let o = P('M8 102 Q22 94 36 102 Q50 94 64 102 Q78 94 92 102 L92 154 L8 154 Z', RED);
-    for (let i = 0; i < 5; i++) o += R(14 + i * 16, 104, 6, 50, '#FFFFFF', 0, 'opacity=".9"');
-    for (let i = 0; i < 4; i++) o += C(25 + i * 16, 128, 3, GOLD);
-    return o + S('M8 102 Q22 94 36 102 Q50 94 64 102 Q78 94 92 102', GOLD, 2);
-  };
-  const cuckoo = () => C(76, 30, 11, GOLD) + C(80, 27, 9, PAPER) +
-    G(P('M30 70 Q46 56 62 64 L78 54 L70 70 Q58 82 40 78 Z', INK) + E(52, 72, 10, 4, RED, -12) + C(64, 63, 1.4, PAPER));
-  const bridge = () => {
-    let o = '';
-    for (let i = 0; i < 4; i++) {
-      const x = 12 + i * 18, y = 110 - i * 12;
-      o += P(`M${x} ${y} L${x + 22} ${y - 6} L${x + 24} ${y + 2} L${x + 2} ${y + 8} Z`, '#8A5A33', `stroke="${INK}" stroke-width="1"`);
+  /* ---------- per-card composition ---------- */
+  function art(id, c) {
+    const m = c.m, t = c.type, v = id.endsWith('q') ? 1 : 0;
+    switch (m) {
+      case 1: return t === 'gwang' ? C(54, 44, 30, RED, OL(1.2)) + ground(RED, 30) + needleFan(12, 152, 16, 8) + needleFan(36, 158, 13, -4) + needleFan(90, 150, 15, -8) +
+        G(crane(), 'translate(-12 -22) scale(1.22)')
+        : pine(v) + ground(RED, 18);
+      case 2: return plum(v) + (t === 'yeol' ? warbler() : '') + (t === 'pi' && !v ? band(140, 12, RED, 3) : '');
+      case 3: return t === 'gwang' ? cherryCluster(30, 28, 1) + cherryCluster(72, 24, 1) + cherryCluster(50, 60, 0.9) + band(78, 10, RED, 4) + curtain() : cherry(v);
+      case 4: return t === 'yeol' ? cuckoo() + [10, 30, 70, 90].map((x, i) => hangingStrand(x, 150, INK, INK, i % 2 ? 6 : -6, true)).join('').replace(/M(\d+) 0 /g, 'M$1 64 ') : wisteria(v);
+      case 5: return iris(v) + (t === 'yeol' ? bridge() : '');
+      case 6: return peony(v) + (t === 'yeol' ? butterfly(30, 34, 1.4, BLUE, GOLD) + butterfly(76, 52, 1.1, GOLD, BLUE) : '');
+      case 7: return clover(v) + (t === 'yeol' ? boar() : '');
+      case 8: {
+        const sky = t === 'gwang' ? RED : t === 'yeol' ? '#e9653a' : v ? '#ffffff' : RED;
+        return hill(INK, sky) + grassLines('#ece6d4', 70) + (t === 'gwang' ? C(50, 44, 26, '#fff7df', OL(1.2)) : '') + (t === 'yeol' ? geese() : '');
+      }
+      case 9: return chrysanthemum(v) + (t === 'yeol' ? cup() : '');
+      case 10: return maple(v) + (t === 'yeol' ? deer() : '');
+      case 11:
+        if (t === 'gwang') return G(paulownia(0), 'translate(0 18)') + G(phoenix(), 'translate(0 -14)');
+        if (c.pi === 2) return paulownia(1, '#f6d65a');
+        return paulownia(v);
+      case 12:
+        if (t === 'gwang') return willowStrands([8, 84, 94], '#3f6e3a') + rainStreaks('#1f3e7a') + rainMan();
+        if (c.pi === 2) return thunder();
+        if (t === 'yeol') return R(0, 0, 100, 160, '#f3efe2') + willowStrands([10, 30, 66, 88], '#3f6e3a') + rainStreaks() + swallow();
+        return willowStrands([12, 34, 62, 86], '#3f6e3a') + rainStreaks();
+      default: return '';
     }
-    return o;
-  };
-  const butterfly = (cx, cy, s, a, b) => G(E(cx - 6 * s, cy - 4 * s, 7 * s, 5 * s, a, -30) + E(cx + 6 * s, cy - 4 * s, 7 * s, 5 * s, a, 30) +
-    E(cx - 4 * s, cy + 4 * s, 4 * s, 3.4 * s, b, 30) + E(cx + 4 * s, cy + 4 * s, 4 * s, 3.4 * s, b, -30) + S(`M${cx} ${cy - 7 * s} L${cx} ${cy + 7 * s}`, INK, 1.6 * s));
-  const boar = () => G(E(46, 122, 27, 14, '#6B4528') + P('M68 114 L86 120 L84 128 L68 132 Z', '#6B4528') + C(86, 124, 2.4, '#3A2414') +
-    S('M80 128 q3 3 1 6', PAPER, 1.6) + P('M62 108 L66 100 L70 110 Z', '#4E3120') + C(74, 118, 1.6, INK) +
-    R(28, 132, 5, 16, '#4E3120', 2) + R(40, 133, 5, 15, '#4E3120', 2) + R(54, 133, 5, 15, '#4E3120', 2) + R(62, 131, 5, 16, '#4E3120', 2));
-  const geese = () => [[24, 30], [50, 20], [72, 38]].map(([x, y]) => S(`M${x} ${y} q6 -6 12 0 q6 -6 12 0`, INK, 3)).join('');
-  const cup = () => G(P('M26 104 Q50 98 74 104 Q72 128 50 132 Q28 128 26 104 Z', RED, `stroke="${GOLD}" stroke-width="2"`) +
-    E(50, 104, 24, 5, '#E1545E') + R(44, 132, 12, 6, RED, 2) + R(38, 138, 24, 5, RED, 2) + C(50, 118, 5.5, GOLD) + C(50, 118, 2.4, RED));
-  const deer = () => G(E(46, 112, 22, 11, '#9A6232') + P('M62 106 Q70 86 72 76 L78 78 Q76 92 68 110 Z', '#9A6232') +
-    E(76, 74, 7, 4.5, '#9A6232', -20) + C(77, 72, 1.3, INK) + S('M72 70 L66 56 M68 60 L62 58 M74 70 L80 56 M78 60 L84 58', '#5B3A1C', 1.8) +
-    S('M32 120 L30 146 M38 121 L38 147 M56 120 L58 146 M60 118 L64 145', '#6E4523', 2.4) + C(36, 108, 2, PAPER) + C(46, 106, 2, PAPER) + C(54, 112, 2, PAPER));
-  const phoenix = () => G(S('M40 70 Q20 90 14 124', RED, 4) + S('M44 74 Q32 100 30 136', '#2F7A4A', 4) + S('M48 76 Q46 104 50 140', GOLD, 4) +
-    C(14, 124, 4, '#2C4F9C') + C(30, 136, 4, RED) + C(50, 140, 4, '#2C4F9C') +
-    P('M40 70 Q50 52 66 50 Q74 52 72 60 Q62 66 48 78 Z', '#2F7A4A') + C(68, 52, 6, GOLD) + C(70, 51, 1.3, INK) + P('M74 52 L82 55 L74 57 Z', RED) +
-    P('M64 46 L66 38 L69 46 Z', RED));
-  const umbrella = () => G(P('M24 64 Q50 34 80 58 Z', GOLD, `stroke="${INK}" stroke-width="1.4"`) + S('M52 48 L46 108', INK, 2) +
-    C(48, 76, 5, PAPER, `stroke="${INK}" stroke-width="1"`) + P('M40 82 Q48 78 58 84 L60 122 L36 122 Z', '#2C4F9C') +
-    S('M40 122 L38 136 M54 122 L56 136', INK, 2) + P('M30 136 L46 136 L44 140 L32 140 Z', '#8A5A33'));
-  const swallow = () => G(P('M20 90 Q40 76 58 80 L82 60 L72 82 Q60 94 40 96 L26 108 L30 96 Z', INK) + E(54, 86, 5, 3, RED, -20) + C(64, 78, 1.3, PAPER));
-  const lightning = () => R(6, 6, 88, 148, '#2A2622', 5) + [[30, 40], [70, 40], [50, 118]].map(([x, y]) => C(x, y, 13, RED, `stroke="${GOLD}" stroke-width="2.5"`) + C(x, y, 4, GOLD)).join('') +
-    P('M56 50 L40 86 L52 86 L42 116 L66 76 L54 76 L64 50 Z', GOLD);
-
-  /* --- base plant per month (variant v: 0..3 to vary composition) --- */
-  const PLANTS = {
-    1: (v) => S('M10 150 Q30 120 26 96 Q40 70 70 58', '#4A3426', 4) + S('M28 112 Q52 114 78 100', '#4A3426', 3) +
-      tuft(30, 96, 36, GREEN, '#4C8A57') + tuft(64, 62, 38, GREEN, '#4C8A57') + tuft(78, 100, 30, GREEN, '#4C8A57') +
-      tuft(v ? 48 : 22, v ? 138 : 142, 30, GREEN, '#4C8A57') + (v ? tuft(22, 50, 26, GREEN, '#4C8A57') : tuft(80, 140, 26, GREEN, '#4C8A57')),
-    2: (v) => S('M8 150 Q30 110 24 80 Q34 52 80 30', '#3B2A20', 3.2) + S('M26 84 Q50 82 70 96', '#3B2A20', 2.2) +
-      [[24, 80], [50, 40], [80, 30], [68, 94], [38, 120], [v ? 76 : 18, v ? 130 : 60]].map(([x, y]) => blossom(x, y, 9, '#C42B3C', PAPER)).join(''),
-    3: (v) => [[22, 26], [48, 20], [74, 30], [34, 50], [62, 52], [86, 58], [16, 66]].concat(v ? [[30, 90], [70, 86]] : []).map(([x, y], i) =>
-      blossom(x, y, 11, i % 2 ? '#F4B5C3' : '#F7C9D2', '#E06A85')).join(''),
-    4: (v) => [12, 30, 48, 66, 84].map((x, i) => strand(x, 6, 70 + ((i + v) % 3) * 22, i % 2 ? 8 : -6, INK, 5)).join('') +
-      (v ? '' : [20, 58, 80].map(x => C(x, 140, 3, RED)).join('')),
-    5: (v) => blades(16, 8, '#2F6B45') + iris(30, 46 + v * 6, 1.1) + iris(68, 38, 1) + (v ? iris(52, 70, 0.9) : ''),
-    6: (v) => E(30, 120, 18, 9, '#1F3B2A', -30) + E(70, 126, 18, 9, '#1F3B2A', 30) + E(50, 140, 16, 8, '#1F3B2A', 0) +
-      peony(v ? 34 : 50, v ? 70 : 84, 20) + (v ? peony(68, 100, 15) : ''),
-    7: (v) => [10, 28, 46, 64, 82].map((x, i) => strand(x, 6, 66 + ((i + v) % 3) * 24, i % 2 ? -7 : 7, '#B3322B', 5, '#C9423A')).join(''),
-    8: (v) => hill(INK) + grass('#8F8A7A') + (v ? '' : ''),
-    9: (v) => S('M30 154 Q34 120 40 100 M66 154 Q64 126 62 96', '#2F6B45', 2.4) + E(26, 130, 8, 4, '#2F6B45', -30) + E(72, 132, 8, 4, '#2F6B45', 30) +
-      mum(40, 96, 18, GOLD, '#C76A1E') + mum(66, v ? 62 : 70, 15, '#C42B32', GOLD) + (v ? mum(24, 46, 12, GOLD, '#C76A1E') : ''),
-    10: (v) => S('M90 10 Q60 40 56 80 Q52 110 30 150', '#5A3A22', 2.6) +
-      [[70, 26, 12, -10], [50, 54, 13, 15], [76, 70, 11, 30], [36, 92, 12, -20], [62, 108, 11, 10], [24, 128, 10, 25]].slice(0, v ? 6 : 5)
-        .map(([x, y, r, a], i) => maple(x, y, r, i % 2 ? '#E0782A' : '#C9402A', a)).join(''),
-    11: (v) => E(34, 116, 22, 14, '#2A2622', -20) + E(66, 120, 22, 14, '#2A2622', 25) + E(50, 138, 24, 13, '#3A3430', 0) +
-      S('M50 100 L50 152', '#3A3430', 2) + [0, 1, 2, 3, 4].map(i => C(50 + (i % 2 ? 5 : -5), 88 - i * 7, 3.4, GOLD)).join('') +
-      (v ? C(50, 52, 3.2, RED) : ''),
-    12: (v) => willow(10, 120, '#3E6E4C') + willow(34, 90, '#3E6E4C') + willow(62, 110, '#3E6E4C') + (v ? '' : rainLines()),
-  };
+  }
 
   function face(id) {
     const c = root.GS.CARDS[id];
-    let art = '';
-    let bg = PAPER;
+    let inner;
     if (c.bonus) {
-      bg = '#F3D57A';
-      art = `<text x="50" y="58" text-anchor="middle" font-size="16" font-family="'Black Han Sans',sans-serif" fill="${INK}">보너스</text>` +
-        `<text x="50" y="112" text-anchor="middle" font-size="52" font-family="'Black Han Sans',sans-serif" fill="${RED}">+${c.pi}</text>` +
-        `<text x="50" y="138" text-anchor="middle" font-size="12" font-family="'Gowun Dodum',sans-serif" fill="${INK}">junk</text>`;
+      inner = R(0, 0, 100, 160, '#f6d65a') + band(20, 12, RED, 3) + band(126, 12, RED, 3) +
+        T(50, 62, '보너스', 15, INK, HAN) + T(50, 108, `+${c.pi}`, 46, RED, HAN) + T(50, 120, c.pi === 2 ? '쌍피' : '쓰리피', 9, INK, HAN);
     } else {
-      const m = c.m;
-      const v = c.type === 'pi' ? (id.endsWith('q') ? 1 : 0) : 0;
-      if (m === 8 && c.type === 'gwang') art += R(6, 6, 88, 80, RED, 5) + C(50, 46, 26, '#F6EFD8');
-      if (m === 8 && c.type === 'yeol') art += R(6, 6, 88, 80, '#E9D9B8', 5);
-      if (m === 11 && c.type === 'pi' && c.pi === 2) art += R(6, 6, 88, 148, '#F1DFA0', 5);
-      if (m === 12 && c.type === 'pi' && c.pi === 2) art += lightning();
-      else if (m === 1 && c.type === 'gwang') art += C(50, 48, 25, '#D7392B') + tuft(80, 104, 30, GREEN, '#4C8A57') + tuft(22, 152, 30, GREEN, '#4C8A57') + crane();
-      else {
-        art += PLANTS[m](v);
-        if (c.type === 'gwang') art += ({ 3: curtain, 8: () => '', 11: phoenix, 12: umbrella })[m]();
-        if (c.type === 'yeol') art += ({ 2: warbler, 4: cuckoo, 5: bridge, 6: () => butterfly(36, 40, 1.3, '#2C4F9C', GOLD) + butterfly(70, 60, 1, GOLD, '#2C4F9C'), 7: boar, 8: geese, 9: cup, 10: deer, 12: swallow })[m]();
-        if (c.type === 'tti') art += ribbon(c.rib);
-      }
-      if (c.type === 'gwang') art += gwangBadge();
-      if (c.type === 'pi' && c.pi === 2) art += doubleBadge(2);
+      inner = art(id, c);
+      if (c.type === 'tti') inner += ribbon(c.rib);
+      if (c.type === 'gwang') inner += gwangBadge();
+      if (c.type === 'pi' && c.pi === 2) inner += doubleBadge();
     }
     return `<symbol id="card-${id}" viewBox="0 0 100 160">` +
-      R(1.5, 1.5, 97, 157, PAPER, 9, `stroke="${INK}" stroke-width="2.2"`) +
-      `<g clip-path="url(#card-clip)">${R(6, 6, 88, 148, bg, 5)}${art}</g>` +
-      R(6, 6, 88, 148, 'none', 5, `stroke="${INK}" stroke-opacity=".25" stroke-width="1"`) +
+      R(1, 1, 98, 158, PAPER, 8, `stroke="${INK}" stroke-width="2"`) +
+      `<g clip-path="url(#card-clip)">${inner}</g>` +
+      R(5, 5, 90, 150, 'none', 4, `stroke="${INK}" stroke-width="1.4"`) +
       `</symbol>`;
   }
 
   function sprite() {
     const ids = Object.keys(root.GS.CARDS);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>` +
-      `<clipPath id="card-clip"><rect x="6" y="6" width="88" height="148" rx="5"/></clipPath>` +
+      `<clipPath id="card-clip"><rect x="5" y="5" width="90" height="150" rx="4"/></clipPath>` +
       ids.map(face).join('') + `</defs></svg>`;
   }
 
@@ -1245,11 +1481,11 @@ button.card { cursor: pointer; }
 
 </script>
 <script>
-/* Peer-to-peer table: the player who opens the table runs the game; the others connect to her.
+/* Peer-to-peer table: the player who opens the table runs the game; the others connect to that player's browser.
    Uses PeerJS's free public signalling server only to introduce the browsers to each other. */
 (function (root) {
   'use strict';
-  const PREFIX = 'gostop-sisters-v1-';
+  const PREFIX = 'gostop-friends-v1-';
   const LS_HOST = 'gostop:host';
   const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
@@ -1542,14 +1778,16 @@ button.card { cursor: pointer; }
 
 </script>
 <script>
-/* Screens and table rendering. */
+/* Screens, table rendering and move animations. */
 (function () {
   'use strict';
   const CARDS = GS.CARDS, MONTHS = GS.MONTHS;
   const app = document.getElementById('app');
   const stampLayer = document.getElementById('stamps');
+  const flyLayer = document.getElementById('fly');
   const toastEl = document.getElementById('toast');
-  const LS_ME = 'gostop:me', LS_JOINED = 'gostop:joined', LS_MONTHS = 'gostop:months';
+  const viewer = document.getElementById('viewer');
+  const LS_ME = 'gostop:me', LS_JOINED = 'gostop:joined', LS_MONTHS = 'gostop:months', LS_SPEED = 'gostop:speed';
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -1564,40 +1802,65 @@ button.card { cursor: pointer; }
   const me = store.get(LS_ME, null) || { name: '', token: token() };
   store.set(LS_ME, me);
 
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ui = {
-    screen: 'home', view: null, sel: null, shake: false, primed: false, lastSeq: 0,
-    prevFloor: null, prevCaps: null, hideResult: false, status: 'idle', notice: '',
+    screen: 'home', view: null, shown: null, sel: null, shake: false, primed: false, lastSeq: 0, lastMove: 0,
+    hideResult: false, status: 'idle', notice: '', animating: false, viewerSeat: -1,
     showMonths: store.get(LS_MONTHS, true),
+    speed: store.get(LS_SPEED, reducedMotion ? 'off' : 'normal'),
   };
   document.body.classList.toggle('hide-months', !ui.showMonths);
+  const SPEEDS = { normal: 1, fast: 0.55, off: 0 };
+  const SPEED_LABEL = { normal: 'Animations: normal', fast: 'Animations: fast', off: 'Animations: off' };
+  const k = () => SPEEDS[ui.speed] || 0;
+  const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
 
   /* ---------------- helpers ---------------- */
   const TYPE_ORDER = { gwang: 0, yeol: 1, tti: 2, pi: 3 };
   const byMonth = (a, b) => (CARDS[a].m || 99) - (CARDS[b].m || 99) || TYPE_ORDER[CARDS[a].type] - TYPE_ORDER[CARDS[b].type] || CARDS[b].pi - CARDS[a].pi;
-  function card(id, cls, tag) {
+  /* anim=false renders a picture-only card that the animation system ignores */
+  function card(id, cls, tag, anim) {
     const c = CARDS[id];
     tag = tag || 'span';
     const btn = tag === 'button' ? ' type="button"' : '';
-    return `<${tag}${btn} class="card ${cls || ''}" data-id="${id}" title="${esc(GS.cardName(id))}" aria-label="${esc(GS.cardName(id))}">` +
+    const key = anim === false ? 'data-ref' : 'data-id';
+    return `<${tag}${btn} class="card ${cls || ''}" ${key}="${id}" title="${esc(GS.cardName(id))}" aria-label="${esc(GS.cardName(id))}">` +
       `<svg viewBox="0 0 100 160" aria-hidden="true"><use href="#card-${id}"/></svg>` +
       (c.m ? `<span class="mnum" aria-hidden="true">${c.m}</span>` : '') + `</${tag}>`;
   }
+  const pic = (id, cls) => card(id, cls, 'span', false);
   const back = (cls) => `<span class="card back ${cls || ''}" aria-hidden="true"></span>`;
   function groups(ids, sakeAsPi) {
     const g = { gwang: [], yeol: [], tti: [], pi: [] };
     for (const id of ids) { const c = CARDS[id]; g[c.sake && sakeAsPi ? 'pi' : c.type].push(id); }
-    for (const k in g) g[k].sort(byMonth);
+    for (const t in g) g[t].sort(byMonth);
     return g;
   }
-  const piValue = (ids) => ids.reduce((s, id) => s + (CARDS[id].type === 'pi' ? CARDS[id].pi : 2), 0);
   const GL = { gwang: ['광', 'Brights'], yeol: ['열끗', 'Animals'], tti: ['띠', 'Ribbons'], pi: ['피', 'Junk'] };
-  function piles(p, fresh) {
+  const NEED = { gwang: 3, yeol: 5, tti: 5, pi: 10 };
+  function progress(p) {
+    const t = GS.tally(p.captured || [], p.sakeAsPi);
+    const gwPts = t.gw === 5 ? 15 : t.gw === 4 ? 4 : t.gw === 3 ? (t.rainG ? 2 : 3) : 0;
+    return {
+      n: { gwang: t.gw, yeol: t.yeol, tti: t.tti, pi: t.pi },
+      pts: { gwang: gwPts, yeol: Math.max(0, t.yeol - 4), tti: Math.max(0, t.tti - 4), pi: Math.max(0, t.pi - 9) },
+      sets: [['고도리', 'Godori', t.birds, 5], ['홍단', 'Red poem ribbons', t.hong, 3], ['청단', 'Blue ribbons', t.cheong, 3], ['초단', 'Plain ribbons', t.cho, 3]],
+    };
+  }
+  function setChips(p) {
+    return progress(p).sets.filter((s) => s[2] >= 2).map(([ko, en, n, pts]) =>
+      `<span class="setchip${n >= 3 ? ' done' : ''}" title="${en}: ${n} of 3${n >= 3 ? `, +${pts} points` : ''}"><span lang="ko">${ko}</span> ${n >= 3 ? `+${pts}` : `${n}/3`}</span>`).join('');
+  }
+  function pileLabel(t, pr) {
+    const n = pr.n[t], pts = pr.pts[t];
+    return `<span class="pl"><span lang="ko">${GL[t][0]}</span> <b>${n}</b>${pts ? `<em>+${pts}</em>` : `<small>/${NEED[t]}</small>`}</span>`;
+  }
+  function piles(p, moved) {
     const g = groups(p.captured || [], p.sakeAsPi);
-    return ['gwang', 'yeol', 'tti', 'pi'].map((k) => {
-      const n = k === 'pi' ? piValue(g[k]) : g[k].length;
-      return `<div class="pile pile-${k}${n ? '' : ' empty'}"><span class="pl"><span lang="ko">${GL[k][0]}</span> <b>${n}</b></span>` +
-        `<span class="stack">${g[k].map((id) => card(id, fresh && fresh.has(id) ? 'fresh' : '')).join('')}</span></div>`;
-    }).join('');
+    const pr = progress(p);
+    return ['gwang', 'yeol', 'tti', 'pi'].map((t) =>
+      `<div class="pile pile-${t}${g[t].length ? '' : ' empty'}">${pileLabel(t, pr)}` +
+      `<span class="stack">${g[t].map((id) => card(id, moved && moved.has(id) ? 'moved' : '')).join('')}</span></div>`).join('');
   }
   function toast(msg, ms) {
     toastEl.textContent = msg;
@@ -1611,6 +1874,7 @@ button.card { cursor: pointer; }
   }
   function setHash(code) { history.replaceState(null, '', location.pathname + location.search + (code ? '#' + code : '')); }
   const inviteLink = () => location.origin + location.pathname + location.search + '#' + NET.code;
+  const nameOf = (v, i) => (v.players[i] ? v.players[i].name : '?');
 
   /* ---------------- screens ---------------- */
   function render() {
@@ -1619,7 +1883,7 @@ button.card { cursor: pointer; }
     const v = ui.view;
     if (!v) return renderConnecting();
     if (v.phase === 'lobby') return renderLobby(v);
-    return renderTable(v);
+    return renderTable(ui.shown || v);
   }
 
   function renderHome() {
@@ -1629,9 +1893,9 @@ button.card { cursor: pointer; }
     app.className = 'screen-home';
     app.innerHTML = `
       <main class="home">
-        <div class="fan" aria-hidden="true">${card('1g')}${card('3g')}${card('8g')}</div>
+        <div class="fan" aria-hidden="true">${pic('1g')}${pic('3g')}${pic('8g')}</div>
         <h1 lang="ko">고스톱</h1>
-        <p class="lede">${code ? `You've been invited to table <b class="code-inline">${code}</b>.` : 'Open a table, send your sisters the link, and deal. Two or three players.'}</p>
+        <p class="lede">${code ? `You've been invited to table <b class="code-inline">${code}</b>.` : 'Open a table, send your friends the link, and deal. Two or three players.'}</p>
         <form class="entry" autocomplete="off">
           <label class="field"><span>Your name</span>
             <input id="name" name="name" maxlength="16" required value="${esc(me.name)}" autocomplete="nickname" enterkeyhint="go"></label>
@@ -1673,7 +1937,6 @@ button.card { cursor: pointer; }
         ${isHost && i > 0 ? `<button class="x" data-act="kick" data-seat="${i}" type="button" aria-label="Remove ${esc(p.name)}">Remove</button>` : ''}</li>`;
     }).join('');
     const n = v.players.length;
-    const hostName = v.players[0] ? v.players[0].name : 'the table owner';
     app.innerHTML = `
       <main class="lobby">
         <p class="eyebrowless">Table code</p>
@@ -1688,7 +1951,7 @@ button.card { cursor: pointer; }
             <span>Play with 2 bonus cards <small>(worth 2 and 3 junk)</small></span></label>
           <button class="btn primary" data-act="start" type="button" ${n < 2 ? 'disabled' : ''}>${n < 2 ? 'Waiting for players' : n === 2 ? 'Deal for two (맞고, 7 points to win)' : 'Deal'}</button>
           ${v.history.length ? '<button class="btn plain" data-act="reset" type="button">Reset scores</button>' : ''}`
-    : `<p class="wait">Waiting for ${esc(hostName)} to deal.</p>`}
+    : `<p class="wait">Waiting for ${esc(nameOf(v, 0))} to deal.</p>`}
         <div class="lobby-foot"><button class="linkbtn" data-act="rules" type="button">Rules</button>
           <button class="linkbtn" data-act="leave" type="button">Leave table</button></div>
       </main>`;
@@ -1697,7 +1960,7 @@ button.card { cursor: pointer; }
   /* ---------------- table ---------------- */
   function seatOrder(v) {
     const out = [];
-    for (let k = 1; k < v.players.length; k++) out.push((v.you + k) % v.players.length);
+    for (let i = 1; i < v.players.length; i++) out.push((v.you + i) % v.players.length);
     return out;
   }
   function badges(p, i, v) {
@@ -1709,19 +1972,26 @@ button.card { cursor: pointer; }
     if (p.ppuks) b.push(`<span class="badge">뻑 ${p.ppuks}</span>`);
     return b.join('');
   }
-  function oppPanel(v, i, freshCaps) {
+  function ptsHTML(p, i) {
+    const prev = ui.scoreShown[i];
+    const up = prev != null && p.score > prev;
+    ui.scoreNext[i] = p.score;
+    return `<span class="pts${up ? ' bump' : ''}"><b>${p.score}</b>점${up ? `<i class="plus">+${p.score - prev}</i>` : ''}</span>`;
+  }
+  function oppPanel(v, i, moved) {
     const p = v.players[i];
     const turn = v.phase === 'play' && v.turn === i;
-    return `<section class="opp${turn ? ' turn' : ''}${p.connected ? '' : ' away'}" aria-label="${esc(p.name)}">
+    return `<section class="opp${turn ? ' turn' : ''}${p.connected ? '' : ' away'}" data-seat="${i}" data-act="view" data-who="${i}" role="button" tabindex="0" aria-label="${esc(p.name)}: see captured cards">
       <div class="who"><span class="dot" title="${p.connected ? 'Connected' : 'Disconnected'}"></span><b>${esc(p.name)}</b>
         <span class="tot" title="Running total">${p.total > 0 ? '+' : ''}${p.total}</span></div>
       <div class="meta"><span class="handbacks" title="${p.hand} cards in hand">${back('tiny').repeat(Math.min(p.hand, 10))}</span>
-        <span class="pts"><b>${p.score}</b>점</span>${badges(p, i, v)}</div>
-      <div class="piles">${piles(p, freshCaps)}</div>
+        ${ptsHTML(p, i)}${badges(p, i, v)}${setChips(p)}</div>
+      <div class="piles">${piles(p, moved)}</div>
+      <span class="seecards">See cards</span>
     </section>`;
   }
 
-  function myTurn(v) { return v.phase === 'play' && v.turn === v.you; }
+  function myTurn(v) { return v.phase === 'play' && v.turn === v.you && v.stage !== 'anim'; }
   function floorMatches(v, id) { const m = CARDS[id].m; return m ? v.floor.filter((f) => CARDS[f].m === m) : []; }
   function needsPick(v, id) { const fm = floorMatches(v, id); return fm.length === 2 && !GS.equivalent(fm[0], fm[1]); }
   function canShake(v, id) {
@@ -1734,10 +2004,17 @@ button.card { cursor: pointer; }
   }
 
   function statusLine(v) {
-    const p = v.players[v.turn];
+    if (v.stage === 'anim' && v.anim) {
+      const a = v.anim, who = a.seat === v.you ? 'You' : esc(nameOf(v, a.seat));
+      if (a.kind === 'play') return a.played.length > 1 ? `${who} bomb${a.seat === v.you ? '' : 's'} with three ${esc(MONTHS[CARDS[a.played[0]].m].en.toLowerCase())} cards.`
+        : `${who} play${a.seat === v.you ? '' : 's'} the ${esc(GS.cardName(a.played[0]))}.`;
+      if (a.kind === 'reveal') return `Flipped from the deck: the ${esc(GS.cardName(a.reveal))}.`;
+      return 'Taking matches…';
+    }
     if (v.phase !== 'play') return '';
+    const p = v.players[v.turn];
     if (!myTurn(v)) {
-      if (!p.connected) return `${esc(p.name)} lost connection. Waiting for her to come back.`;
+      if (!p.connected) return `${esc(p.name)} lost connection. Waiting for them to come back.`;
       if (v.stage === 'goStop') return `${esc(p.name)} is deciding: go or stop?`;
       if (v.stage === 'chooseFlip') return `${esc(p.name)} is choosing a card.`;
       return `${esc(p.name)}'s turn.`;
@@ -1771,14 +2048,14 @@ button.card { cursor: pointer; }
 
   function lastMove(v) {
     const L = v.last;
-    if (!L || v.phase !== 'play') return '';
-    const p = v.players[L.seat];
-    const played = (L.played || []).map((id) => card(id, 'mini')).join('');
-    const flipped = (L.flipped || []).map((id) => card(id, 'mini')).join('');
+    if (!L || v.phase !== 'play' || v.stage === 'anim') return '';
+    const who = L.seat === v.you ? 'You' : esc(nameOf(v, L.seat));
+    const played = (L.played || []).map((id) => pic(id, 'mini')).join('');
+    const flipped = (L.flipped || []).map((id) => pic(id, 'mini')).join('');
     let words = '';
     if (L.tags.indexOf('pass') >= 0) words = 'used a free flip and turned over';
     else if (L.tags.indexOf('bonus') >= 0 && !flipped) words = 'played a bonus card';
-    return `<div class="lastmove"><span>${esc(p ? p.name : '')}</span>${words ? `<span>${words}</span>` : `<span>played</span>${played}`}
+    return `<div class="lastmove"><span class="lm-who">${who}</span>${words ? `<span>${words}</span>` : `<span>played</span>${played}`}
       ${flipped ? `${words ? '' : '<span>and flipped</span>'}${flipped}` : ''}</div>`;
   }
 
@@ -1800,7 +2077,7 @@ button.card { cursor: pointer; }
     const r = v.result;
     if (!r || v.phase !== 'roundEnd' || ui.hideResult) return '';
     const isHost = NET.role === 'host';
-    const name = (i) => esc(v.players[i] ? v.players[i].name : '?');
+    const name = (i) => esc(nameOf(v, i));
     let body = '';
     if (r.how === 'nagari') {
       body = `<h2><span lang="ko">나가리</span></h2><p>Nobody reached ${v.threshold} points, so nobody wins. Next round pays ×${v.carry}.</p>`;
@@ -1814,9 +2091,13 @@ button.card { cursor: pointer; }
         const by = p.payer !== p.from ? ` (${name(p.payer)} pays it: 고박)` : '';
         return `<li><span>${name(p.from)}${marks ? ` <small>${esc(marks)}</small>` : ''}${by}</span><b>${p.amount}</b></li>`;
       }).join('');
+      const wp = v.players[r.winner];
+      const g = groups(wp.captured || [], wp.sakeAsPi);
+      const winCards = ['gwang', 'yeol', 'tti', 'pi'].filter((t) => g[t].length).map((t) =>
+        `<div class="wgroup"><span lang="ko">${GL[t][0]}</span><span class="wstack">${g[t].map((id) => pic(id, 'mid')).join('')}</span></div>`).join('');
       body = `<h2>${name(r.winner)} wins ${total}</h2>
-        ${r.how === 'auto' ? `<p class="fine">${name(r.winner)} reached ${r.pts - r.go} points on her last card, so the round stopped there.</p>` : ''}
-        ${r.cards && r.cards.length ? `<div class="reveal">${r.cards.map((id) => card(id, 'mini')).join('')}</div>` : ''}
+        ${r.how === 'auto' ? `<p class="fine">${name(r.winner)} reached ${r.pts - r.go} points on their last card, so the round stopped there.</p>` : ''}
+        ${r.cards && r.cards.length ? `<div class="reveal">${r.cards.map((id) => pic(id, 'mid')).join('')}</div>` : `<div class="wincards">${winCards}</div>`}
         <ul class="tally">${lines}<li class="sum"><span>Points</span><b>${r.pts}</b></li>${mults}</ul>
         <h3>Who pays</h3><ul class="tally">${pays}</ul>`;
     }
@@ -1833,15 +2114,11 @@ button.card { cursor: pointer; }
   }
 
   function renderTable(v) {
-    app.className = `screen-table n${v.players.length}`;
+    app.className = `screen-table n${v.players.length}${v.stage === 'anim' ? ' animating' : ''}`;
     if (ui.sel && (v.hand.indexOf(ui.sel) < 0 || !myTurn(v) || v.stage !== 'play')) { ui.sel = null; ui.shake = false; }
-    // detect newly arrived cards
-    const floorNow = new Set(v.floor);
-    const freshFloor = ui.prevFloor ? new Set(v.floor.filter((id) => !ui.prevFloor.has(id))) : new Set();
-    const capsNow = new Set([].concat(...v.players.map((p) => p.captured || [])));
-    const freshCaps = ui.prevCaps ? new Set([...capsNow].filter((id) => !ui.prevCaps.has(id))) : new Set();
-    ui.prevFloor = floorNow; ui.prevCaps = capsNow;
-
+    ui.scoreNext = {};
+    const L = v.last || (v.anim && v.anim.move);
+    const moved = new Set(L ? [].concat(L.played || [], L.flipped || []) : []);
     const mine = v.players[v.you];
     const selM = ui.sel ? CARDS[ui.sel].m : 0;
     const pickIds = new Set();
@@ -1851,10 +2128,10 @@ button.card { cursor: pointer; }
     const fg = {};
     v.floor.forEach((id) => { const m = CARDS[id].m; (fg[m] = fg[m] || []).push(id); });
     const floorHTML = Object.keys(fg).map(Number).sort((a, b) => a - b).map((m) => {
-      const stuck = v.stacks && v.stacks[m] !== undefined && v.stacks[m] >= 0;
+      const stuck = v.stacks && v.stacks[m] !== undefined && v.stacks[m] >= 0 && v.stage !== 'anim';
       const match = selM === m || (v.choice && myTurn(v) && CARDS[v.choice.card].m === m);
-      const cards = fg[m].map((id) => card(id, `${freshFloor.has(id) ? 'fresh ' : ''}${pickIds.has(id) ? 'pickable' : ''}`, pickIds.has(id) ? 'button' : 'span')).join('');
-      return `<div class="fgroup${match ? ' match' : ''}${stuck ? ' stuck' : ''}">${cards}${stuck ? `<span class="stucktag" title="Stuck pile (뻑) from ${esc(v.players[v.stacks[m]].name)}" lang="ko">뻑</span>` : ''}</div>`;
+      const cards = fg[m].map((id) => card(id, `${moved.has(id) ? 'moved ' : ''}${pickIds.has(id) ? 'pickable' : ''}`, pickIds.has(id) ? 'button' : 'span')).join('');
+      return `<div class="fgroup${match ? ' match' : ''}${stuck ? ' stuck' : ''}">${cards}${stuck ? `<span class="stucktag" title="Stuck pile (뻑) from ${esc(nameOf(v, v.stacks[m]))}" lang="ko">뻑</span>` : ''}</div>`;
     }).join('');
 
     const hand = v.hand.slice().sort(byMonth);
@@ -1863,31 +2140,37 @@ button.card { cursor: pointer; }
       const has = floorMatches(v, id).length > 0;
       return card(id, `${id === ui.sel ? 'sel ' : ''}${has && canAct ? 'hasmatch' : ''}`, 'button');
     }).join('');
-    const choiceCard = v.choice && v.stage === 'chooseFlip' ? `<div class="flipped"><span>Flipped</span>${card(v.choice.card, 'fresh')}</div>` : '';
-    const statusCls = ui.status === 'online' ? '' : ' warn';
+    let slot = '<div class="flipslot empty" aria-hidden="true"><span>&nbsp;</span><span class="card big placeholder"></span></div>';
+    if (v.reveal) slot = `<div class="flipslot"><span>Flipped</span>${card(v.reveal, 'big')}</div>`;
+    else if (v.choice && v.stage === 'chooseFlip') slot = `<div class="flipslot"><span>Flipped</span>${card(v.choice.card, 'big')}</div>`;
     const statusTxt = { reconnecting: 'Reconnecting…', connecting: 'Connecting…', reclaiming: 'Reopening table…', noHost: 'Table owner is offline', slow: 'Connection trouble', error: 'Connection problem' }[ui.status] || '';
 
     app.innerHTML = `
       <header class="bar">
         <span class="code-inline" title="Table code">${NET.code}</span>
-        ${statusTxt ? `<span class="netstate${statusCls}" role="status">${statusTxt}</span>` : ''}
+        ${statusTxt ? `<span class="netstate" role="status">${statusTxt}</span>` : ''}
         <span class="round">Round ${v.roundNo}${v.carry > 1 ? ` <b class="carry">×${v.carry}</b>` : ''}</span>
         <span class="spacer"></span>
-        <button class="linkbtn" data-act="months" type="button" aria-pressed="${ui.showMonths}">Month numbers</button>
         <button class="linkbtn" data-act="rules" type="button">Rules</button>
-        <button class="linkbtn" data-act="leave" type="button">Leave</button>
+        <details class="menu"${ui.menuOpen ? ' open' : ''}><summary class="linkbtn">Settings</summary>
+          <div class="pop">
+            <button class="btn plain" data-act="speed" type="button">${SPEED_LABEL[ui.speed]}</button>
+            <button class="btn plain" data-act="months" type="button">${ui.showMonths ? 'Hide month numbers' : 'Show month numbers'}</button>
+            <button class="btn plain" data-act="leave" type="button">Leave table</button>
+          </div></details>
       </header>
-      <div class="opps">${seatOrder(v).map((i) => oppPanel(v, i, freshCaps)).join('')}</div>
+      <div class="opps">${seatOrder(v).map((i) => oppPanel(v, i, moved)).join('')}</div>
       <section class="floor" aria-label="Floor">
-        <div class="deck" title="${v.deck} cards left">${back()}<span>${v.deck}</span></div>
-        ${choiceCard}
+        <div class="deckcol"><div class="deck" title="${v.deck} cards left">${v.deck ? back() : back('gone')}<span>${v.deck} left</span></div>
+        ${slot}</div>
         <div class="fgroups">${floorHTML || '<p class="emptyfloor">The floor is empty.</p>'}</div>
         ${lastMove(v)}
       </section>
-      <section class="mine${myTurn(v) ? ' turn' : ''}">
-        <div class="mehead"><b>${esc(mine.name)}</b><span class="pts"><b>${mine.score}</b>점</span>${badges(mine, v.you, v)}
+      <section class="mine${myTurn(v) ? ' turn' : ''}" data-seat="${v.you}">
+        <div class="mehead"><b>${esc(mine.name)}</b>${ptsHTML(mine, v.you)}${badges(mine, v.you, v)}${setChips(mine)}
+          <button class="linkbtn seemine" data-act="view" data-who="${v.you}" type="button">See my cards</button>
           <span class="tot">${mine.total > 0 ? '+' : ''}${mine.total}</span></div>
-        <div class="piles">${piles(mine, freshCaps)}</div>
+        <div class="piles">${piles(mine, moved)}</div>
         <p class="status" aria-live="polite">${statusLine(v)}</p>
         ${actionBar(v)}
       </section>
@@ -1895,6 +2178,215 @@ button.card { cursor: pointer; }
       ${goStopPanel(v)}
       ${resultPanel(v)}
       ${v.phase === 'roundEnd' && ui.hideResult ? '<button class="btn primary floating" data-act="unpeek" type="button">Back to results</button>' : ''}`;
+    ui.scoreShown = Object.assign({}, ui.scoreShown, ui.scoreNext);
+    if (ui.viewerSeat >= 0 && viewer.open) fillViewer(v, ui.viewerSeat);
+  }
+  ui.scoreShown = {};
+  ui.scoreNext = {};
+
+  /* ---------------- captured-cards viewer ---------------- */
+  function fillViewer(v, seat) {
+    const p = v.players[seat];
+    if (!p) return;
+    const g = groups(p.captured || [], p.sakeAsPi);
+    const pr = progress(p);
+    const parts = (p.parts || []).map(([label, pts]) => `<li><span>${esc(label)}</span><b>${pts}</b></li>`).join('');
+    const sets = pr.sets.filter((s) => s[2] > 0).map(([ko, en, n, pts]) =>
+      `<span class="setchip${n >= 3 ? ' done' : ''}"><span lang="ko">${ko}</span> ${en} ${n}/3${n >= 3 ? `, +${pts}` : ''}</span>`).join('');
+    viewer.querySelector('.inner').innerHTML = `
+      <h2>${esc(p.name)} <span class="vpts">${p.score || 0}점</span></h2>
+      ${sets ? `<div class="vsets">${sets}</div>` : ''}
+      ${['gwang', 'yeol', 'tti', 'pi'].map((t) => `
+        <section class="vgroup"><h3><span lang="ko">${GL[t][0]}</span> ${GL[t][1]} <b>${pr.n[t]}</b>
+          <small>${pr.pts[t] ? `+${pr.pts[t]} points` : `${NEED[t] - pr.n[t]} more for a point`}</small></h3>
+          <div class="vcards">${g[t].length ? g[t].map((id) => pic(id, 'view')).join('') : '<p class="none">None yet</p>'}</div></section>`).join('')}
+      ${parts ? `<h3>Points so far</h3><ul class="tally">${parts}</ul>` : ''}`;
+  }
+  function openViewer(seat) {
+    const v = ui.shown || ui.view;
+    if (!v || !v.players[seat]) return;
+    ui.viewerSeat = seat;
+    fillViewer(v, seat);
+    if (!viewer.open) viewer.showModal();
+  }
+  viewer.addEventListener('close', () => { ui.viewerSeat = -1; });
+
+  /* ---------------- animation ---------------- */
+  function measure() {
+    const m = new Map();
+    app.querySelectorAll('.card[data-id]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 2) m.set(el.dataset.id, { r, html: el.outerHTML });
+    });
+    return m;
+  }
+  function rectOf(sel) {
+    const el = app.querySelector(sel);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return r.width > 2 ? r : null;
+  }
+  function seatRect(seat, inner) {
+    return (inner && rectOf(`[data-seat="${seat}"] ${inner}`)) || rectOf(`[data-seat="${seat}"]`);
+  }
+  function ghost(html, at) {
+    const g = document.createElement('div');
+    g.className = 'ghost';
+    g.innerHTML = html;
+    Object.assign(g.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
+    const c = g.firstElementChild;
+    if (c) { c.classList.remove('sel', 'hasmatch', 'pickable', 'moved'); c.style.setProperty('--w', at.width + 'px'); }
+    flyLayer.appendChild(g);
+    return g;
+  }
+  const EASE = 'cubic-bezier(.25,.8,.25,1)';
+  /* Move a freshly rendered element from rect `from` to where it now sits, using a floating copy. */
+  function flyIn(el, from, opts) {
+    const to = el.getBoundingClientRect();
+    if (to.width < 2) return;
+    const D = (opts.dur || 460) * k();
+    const g = ghost(el.outerHTML, to);
+    el.style.visibility = 'hidden';
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const s = Math.max(0.15, from.width / to.width);
+    const start = `translate(${dx}px, ${dy}px) scale(${s})`;
+    let anim;
+    if (opts.flip) {
+      const cb = document.createElement('span');
+      cb.className = 'cb';
+      g.appendChild(cb);
+      anim = g.animate([
+        { transform: start, offset: 0 },
+        { transform: `translate(${dx * 0.55}px, ${dy * 0.55}px) scale(${(s + 1) / 2 * 1.12}) scaleX(0.02)`, offset: 0.42 },
+        { transform: 'scale(1.1)', offset: 0.75 },
+        { transform: 'none', offset: 1 }], { duration: D * 1.25, easing: 'ease-out', delay: opts.delay || 0, fill: 'backwards' });
+      cb.animate([{ opacity: 1 }, { opacity: 1, offset: 0.42 }, { opacity: 0, offset: 0.43 }, { opacity: 0 }], { duration: D * 1.25, delay: opts.delay || 0, fill: 'both' });
+    } else {
+      anim = g.animate([{ transform: start }, { transform: 'none' }], { duration: D, easing: EASE, delay: opts.delay || 0, fill: 'backwards' });
+    }
+    const done = () => { g.remove(); el.style.visibility = ''; };
+    anim.onfinish = done;
+    anim.oncancel = done;
+  }
+  function flyOut(item, to, opts) {
+    const from = item.r;
+    const g = ghost(item.html, from);
+    const D = (opts.dur || 460) * k();
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2), dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const s = Math.min(1, Math.max(0.2, to.height / from.height));
+    const a = g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(${s})`, opacity: 0.2 }], { duration: D, easing: EASE, fill: 'forwards' });
+    a.onfinish = () => g.remove();
+  }
+  function whereIs(v, id) {
+    for (let i = 0; i < v.players.length; i++) if ((v.players[i].captured || []).indexOf(id) >= 0) return { seat: i, type: CARDS[id].sake && v.players[i].sakeAsPi ? 'pi' : CARDS[id].type };
+    return null;
+  }
+
+  /* Render the given view, then animate every card that moved from where it was on screen. */
+  function show(dv, ctx) {
+    ctx = ctx || {};
+    const animate = k() > 0 && ui.screen === 'game' && dv.phase !== 'lobby';
+    const before = animate ? measure() : null;
+    ui.shown = dv;
+    render();
+    if (!animate) return;
+    const mv = ctx.move;
+    const deckR = rectOf('.deck .card') || rectOf('.deck');
+    const seen = new Set();
+    let dealIdx = 0;
+    app.querySelectorAll('.card[data-id]').forEach((el) => {
+      const id = el.dataset.id;
+      const b = before.get(id);
+      const a = el.getBoundingClientRect();
+      if (a.width < 2) {
+        // lands in a collapsed pile (opponents on phones): fly to that pile's label
+        if (!b && mv && mv.from && mv.from[id] !== undefined) {
+          const src = seatRect(mv.from[id], '.pile-pi .pl'), w = whereIs(dv, id);
+          const dst = w ? seatRect(w.seat, `.pile-${w.type} .pl`) : null;
+          if (src && dst) flyOut({ r: { left: src.left, top: src.top - 24, width: 30, height: 48 }, html: pic(id, '') }, dst, { dur: ctx.dur });
+        }
+        return;
+      }
+      seen.add(id);
+      if (b) {
+        if (Math.abs(a.left - b.r.left) > 1 || Math.abs(a.top - b.r.top) > 1 || Math.abs(a.width - b.r.width) > 1) flyIn(el, b.r, { dur: ctx.dur });
+        return;
+      }
+      if (ctx.deal) {
+        if (deckR) flyIn(el, deckR, { flip: true, dur: 380, delay: (dealIdx++) * 55 * k() });
+        return;
+      }
+      if (!mv) return;
+      if (mv.flipped && mv.flipped.indexOf(id) >= 0 && deckR) return flyIn(el, deckR, { flip: true, dur: ctx.dur });
+      if (mv.played && mv.played.indexOf(id) >= 0 && mv.seat !== dv.you) {
+        const r = seatRect(mv.seat, '.handbacks');
+        if (r) return flyIn(el, r, { flip: true, dur: ctx.dur });
+      }
+      if (mv.from && mv.from[id] !== undefined) {
+        const r = seatRect(mv.from[id], '.pile-pi .pl');
+        if (r) return flyIn(el, r, { dur: ctx.dur });
+      }
+      if (el.closest('.hand') && deckR) return flyIn(el, deckR, { flip: true, dur: ctx.dur });
+    });
+    // cards that left the visible table (e.g. into a pile that is collapsed on phones)
+    for (const [id, item] of before) {
+      if (seen.has(id)) continue;
+      const w = whereIs(dv, id);
+      const to = w ? seatRect(w.seat, `.pile-${w.type} .pl`) : null;
+      if (to) flyOut(item, to, { dur: ctx.dur });
+    }
+  }
+
+  function frameView(v, f, mv) {
+    const players = v.players.map((p, i) => {
+      const cap = f.captured[i] || [];
+      const sc = GS.score(cap);
+      return Object.assign({}, p, { captured: cap, hand: f.handCounts[i], score: sc.total, parts: sc.parts, sakeAsPi: sc.sakeAsPi });
+    });
+    return Object.assign({}, v, {
+      players, floor: f.floor, deck: f.deck, hand: f.hand, reveal: f.kind === 'reveal' ? f.reveal : null,
+      phase: 'play', stage: 'anim', choice: null, result: null, last: null,
+      anim: { seat: mv.seat, kind: f.kind, played: mv.played || [], reveal: f.reveal, move: mv },
+    });
+  }
+  const HOLD = { play: 820, reveal: 1150, flip: 700 };
+
+  const queue = [];
+  let running = false;
+  function enqueue(v) { queue.push(v); if (!running) run(); }
+  async function run() {
+    running = true;
+    while (queue.length) {
+      const v = queue.shift();
+      const prev = ui.view;
+      const prevShown = ui.shown;
+      ui.view = v;
+      if (ui.screen !== 'game') ui.screen = 'game';
+      if (prev && prev.phase === 'roundEnd' && v.phase === 'play') ui.hideResult = false;
+      const firstLook = !ui.primed;
+      if (firstLook) { ui.lastSeq = v.seq; ui.lastMove = v.last ? v.last.id : 0; ui.primed = true; }
+      const newRound = prevShown && v.phase === 'play' && (prevShown.roundNo !== v.roundNo || prevShown.phase === 'lobby') && !firstLook;
+      const mv = v.last;
+      const isNewMove = mv && mv.id !== ui.lastMove && !firstLook && !newRound && prevShown && prevShown.roundNo === v.roundNo;
+      if (mv) ui.lastMove = mv.id;
+      const behind = queue.length > 0;
+      if (isNewMove && k() > 0 && !behind && mv.frames && mv.frames.length) {
+        ui.animating = true;
+        for (const f of mv.frames) {
+          show(frameView(v, f, mv), { move: mv, dur: f.kind === 'reveal' ? 520 : 440 });
+          await sleep(HOLD[f.kind] * k());
+          if (queue.length > 1) break;
+        }
+      }
+      show(v, { move: isNewMove ? mv : null, deal: newRound, dur: 480 });
+      ui.animating = false;
+      if (!firstLook) {
+        for (const e of v.events) if (e.seq > ui.lastSeq) pushStamp(e, v);
+      }
+      ui.lastSeq = v.seq;
+      if ((isNewMove || newRound) && k() > 0 && !queue.length) await sleep((newRound ? 900 : 380) * k());
+    }
+    running = false;
   }
 
   /* ---------------- stamps (event callouts) ---------------- */
@@ -1906,15 +2398,15 @@ button.card { cursor: pointer; }
     bomb: ['폭탄', 'Bomb. All four, 1 junk from each, win ×2'],
     shake: ['흔들기', 'Shake. Win ×2'],
     ppuktake: ['뻑 먹기', 'Took the stuck pile. 1 junk from each player'],
-    jappuk: ['자뻑', 'Took back her own stuck pile. 2 junk from each'],
+    jappuk: ['자뻑', 'Took back their own stuck pile. 2 junk from each'],
     bonus: ['보너스', 'Bonus junk'],
     stop: ['스톱', 'Stop'],
     nagari: ['나가리', 'Nobody won. Next round pays double'],
     chongtong: ['총통', 'All four of a month in hand'],
     threePpuk: ['삼뻑', 'Stuck three times. Instant win'],
   };
-  const queue = [];
-  let showing = false;
+  const stampQueue = [];
+  let stampShowing = false;
   function pushStamp(e, v) {
     if (e.kind === 'deal') return;
     let big, small;
@@ -1922,19 +2414,19 @@ button.card { cursor: pointer; }
     else if (STAMPS[e.kind]) [big, small] = STAMPS[e.kind];
     else return;
     const who = e.seat >= 0 && v.players[e.seat] ? (e.seat === v.you ? 'You' : v.players[e.seat].name) : '';
-    queue.push({ big, small, who, kind: e.kind, cards: e.cards || [] });
-    if (!showing) nextStamp();
+    stampQueue.push({ big, small, who, kind: e.kind, cards: e.cards || [] });
+    if (!stampShowing) nextStamp();
   }
   function nextStamp() {
-    const s = queue.shift();
-    if (!s) { showing = false; return; }
-    showing = true;
+    const s = stampQueue.shift();
+    if (!s) { stampShowing = false; return; }
+    stampShowing = true;
     const el = document.createElement('div');
     el.className = `stamp k-${s.kind}`;
     el.innerHTML = `${s.who ? `<span class="who">${esc(s.who)}</span>` : ''}<span class="big" lang="ko">${esc(s.big)}</span><span class="small">${esc(s.small)}</span>` +
-      (s.cards.length ? `<span class="reveal">${s.cards.map((id) => card(id, 'mini')).join('')}</span>` : '');
+      (s.cards.length ? `<span class="reveal">${s.cards.map((id) => pic(id, 'mid')).join('')}</span>` : '');
     stampLayer.appendChild(el);
-    const hold = s.cards.length ? 2200 : 1500;
+    const hold = (s.cards.length ? 2400 : 1500) * Math.max(0.6, k() || 0.6);
     setTimeout(() => { el.classList.add('out'); }, hold);
     setTimeout(() => { el.remove(); nextStamp(); }, hold + 350);
   }
@@ -1947,9 +2439,10 @@ button.card { cursor: pointer; }
     me.name = name.slice(0, 16); store.set(LS_ME, me);
     return me.name;
   }
+  function resetTableState() { ui.view = null; ui.shown = null; ui.primed = false; ui.scoreShown = {}; ui.sel = null; }
   function doCreate() {
     const name = needName(); if (!name) return;
-    ui.notice = ''; ui.view = null; ui.primed = false; ui.screen = 'connecting';
+    ui.notice = ''; resetTableState(); ui.screen = 'connecting';
     NET.host(name, me.token);
     setHash(NET.code);
     render();
@@ -1958,14 +2451,14 @@ button.card { cursor: pointer; }
     const name = needName(); if (!name) return;
     code = (code || '').toUpperCase().replace(/[^A-Z]/g, '');
     if (code.length !== 4) { toast('Table codes are 4 letters.'); return; }
-    ui.notice = ''; ui.view = null; ui.primed = false; ui.screen = 'connecting';
+    ui.notice = ''; resetTableState(); ui.screen = 'connecting';
     store.set(LS_JOINED, code);
     setHash(code);
     NET.join(code, name, me.token);
     render();
   }
   function doResume(rec) {
-    ui.notice = ''; ui.view = null; ui.primed = false; ui.screen = 'connecting';
+    ui.notice = ''; resetTableState(); ui.screen = 'connecting';
     NET.resume(rec);
     setHash(rec.code);
     render();
@@ -1976,7 +2469,7 @@ button.card { cursor: pointer; }
     if (NET.role === 'client' && playing && !confirm('Leave the game? You can rejoin with the same link.')) return;
     NET.leave();
     store.del(LS_JOINED);
-    ui.view = null; ui.screen = 'home'; ui.sel = null; ui.prevFloor = null; ui.prevCaps = null;
+    resetTableState(); ui.screen = 'home';
     setHash('');
     render();
   }
@@ -1989,6 +2482,7 @@ button.card { cursor: pointer; }
     NET.send({ type: 'play', card: id, target, shake: ui.shake && canShake(v, id) });
     ui.sel = null; ui.shake = false;
   }
+  function rerender() { if (ui.view) { ui.shown = ui.view; render(); } }
 
   app.addEventListener('click', (e) => {
     const t = e.target.closest('[data-act]');
@@ -1996,6 +2490,7 @@ button.card { cursor: pointer; }
     if (t) {
       const act = t.dataset.act;
       if (t.tagName === 'INPUT') return; // checkboxes handled on change
+      const busy = ui.animating || running;
       switch (act) {
         case 'create': e.preventDefault(); return doCreate();
         case 'join': e.preventDefault(); return doJoin(codeFromHash());
@@ -2009,21 +2504,27 @@ button.card { cursor: pointer; }
         case 'next': ui.hideResult = false; return NET.send({ type: 'next' });
         case 'reset': if (confirm('Reset everyone\'s running totals to zero?')) NET.send({ type: 'reset' }); return;
         case 'kick': return NET.send({ type: 'kick', seat: +t.dataset.seat });
-        case 'play': return playSelected();
-        case 'bomb': { const id = ui.sel; ui.sel = null; return NET.send({ type: 'play', card: id, bomb: true }); }
-        case 'pass': ui.sel = null; return NET.send({ type: 'pass' });
+        case 'view': return openViewer(+t.dataset.who);
+        case 'play': if (!busy) playSelected(); return;
+        case 'bomb': { if (busy) return; const id = ui.sel; ui.sel = null; return NET.send({ type: 'play', card: id, bomb: true }); }
+        case 'pass': if (busy) return; ui.sel = null; return NET.send({ type: 'pass' });
         case 'go': return NET.send({ type: 'go' });
         case 'stop': return NET.send({ type: 'stop' });
-        case 'peek': ui.hideResult = true; return render();
-        case 'unpeek': ui.hideResult = false; return render();
+        case 'peek': ui.hideResult = true; return rerender();
+        case 'unpeek': ui.hideResult = false; return rerender();
+        case 'speed': {
+          ui.menuOpen = true;
+          ui.speed = ui.speed === 'normal' ? 'fast' : ui.speed === 'fast' ? 'off' : 'normal';
+          store.set(LS_SPEED, ui.speed); return rerender();
+        }
         case 'months':
           ui.showMonths = !ui.showMonths; store.set(LS_MONTHS, ui.showMonths);
-          document.body.classList.toggle('hide-months', !ui.showMonths); return render();
+          document.body.classList.toggle('hide-months', !ui.showMonths); return rerender();
         default: return;
       }
     }
     const c = e.target.closest('.card[data-id]');
-    if (!c || !v || v.phase !== 'play') return;
+    if (!c || !v || v.phase !== 'play' || ui.animating) return;
     const id = c.dataset.id;
     if (c.closest('.hand')) {
       if (!myTurn(v)) return toast(v.stage === 'goStop' ? 'Waiting for a go or stop call.' : "It's not your turn yet.", 1800);
@@ -2031,20 +2532,24 @@ button.card { cursor: pointer; }
       if (v.stage !== 'play') return;
       if (ui.sel === id) return playSelected();
       ui.sel = id; ui.shake = false;
-      return render();
+      return rerender();
     }
     if (c.classList.contains('pickable')) {
       if (v.stage === 'chooseFlip') return NET.send({ type: 'choose', target: id });
       if (ui.sel) return playSelected(id);
     }
   });
+  app.addEventListener('toggle', (e) => {
+    if (e.target.classList && e.target.classList.contains('menu')) ui.menuOpen = e.target.open;
+  }, true);
+  app.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.id === 'code') { e.preventDefault(); doJoin(e.target.value); }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset && e.target.dataset.act === 'view' && e.target.tagName === 'SECTION') { e.preventDefault(); openViewer(+e.target.dataset.who); }
+  });
   app.addEventListener('change', (e) => {
     const t = e.target;
     if (t.dataset.act === 'shake') { ui.shake = t.checked; return; }
     if (t.dataset.act === 'bonus') NET.send({ type: 'settings', bonus: t.checked });
-  });
-  app.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.id === 'code') { e.preventDefault(); doJoin(e.target.value); }
   });
 
   async function copyInvite() {
@@ -2058,26 +2563,23 @@ button.card { cursor: pointer; }
 
   /* ---------------- network hooks ---------------- */
   NET.onState = (v) => {
-    const prevPhase = ui.view && ui.view.phase;
-    ui.view = v;
-    if (ui.screen !== 'game') ui.screen = 'game';
-    if (prevPhase === 'roundEnd' && v.phase === 'play') { ui.hideResult = false; ui.prevFloor = null; ui.prevCaps = null; }
-    if (v.phase === 'lobby') { ui.prevFloor = null; ui.prevCaps = null; }
-    if (!ui.primed) { ui.lastSeq = v.seq; ui.primed = true; }
-    else {
-      for (const e of v.events) if (e.seq > ui.lastSeq) pushStamp(e, v);
-      ui.lastSeq = v.seq;
-    }
     if (NET.role === 'host' && NET.code) setHash(NET.code);
-    render();
+    if (v.phase === 'lobby') {
+      queue.length = 0;
+      ui.view = v; ui.shown = v; ui.screen = 'game';
+      if (!ui.primed) { ui.lastSeq = v.seq; ui.primed = true; }
+      render();
+      return;
+    }
+    enqueue(v);
   };
   NET.onStatus = (s) => {
     ui.status = s;
-    if (ui.screen === 'connecting' || ui.screen === 'game') render();
+    if (ui.screen === 'connecting' || (ui.screen === 'game' && !running)) render();
   };
   NET.onError = (msg, fatal) => {
     if (fatal) {
-      ui.notice = msg; ui.view = null; ui.screen = 'home'; store.del(LS_JOINED); setHash('');
+      ui.notice = msg; resetTableState(); ui.screen = 'home'; store.del(LS_JOINED); setHash('');
       render();
     } else toast(msg);
   };
@@ -2092,7 +2594,7 @@ button.card { cursor: pointer; }
   else if (code && me.name && store.get(LS_JOINED, '') === code) doJoin(code);
   else render();
 
-  window.__gostop = { ui, me, NET };
+  window.__gostop = { ui, me, NET, busy: () => running || ui.animating || queue.length > 0 };
 })();
 
 </script>
