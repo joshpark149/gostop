@@ -356,6 +356,7 @@ button.card { cursor: pointer; }
 .result .btn.primary { background: var(--ink); color: var(--paper); }
 .result .wait { color: #5b544a; width: 100%; }
 .reveal { display: flex; gap: 4px; justify-content: center; margin: 8px 0; }
+.result { top: 52px; transform: translateX(-50%); max-height: calc(100dvh - 64px); }
 .btn.floating { position: fixed; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 15; box-shadow: 0 4px 0 rgba(20, 16, 10, .35); }
 
 /* ---------- stamps ---------- */
@@ -407,7 +408,7 @@ button.card { cursor: pointer; }
 .unread { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 .3em; margin-left: 4px; border-radius: 999px; background: var(--red); color: var(--paper); font: 700 .72rem/1 var(--body); text-decoration: none; vertical-align: 1px; }
 .sidebtn[aria-pressed="true"] { color: var(--paper); text-decoration-thickness: 2px; }
 #side {
-  position: fixed; z-index: 18; display: flex; flex-direction: column; color: var(--text);
+  position: fixed; z-index: 22; display: flex; flex-direction: column; color: var(--text);
   background: var(--blanket-3); border-left: 1px solid var(--line);
 }
 #side[hidden] { display: none; }
@@ -810,23 +811,32 @@ button.card { cursor: pointer; }
     return st;
   }
 
-  function stealPi(r, from, to, need) {
-    const cap = r.captured[from];
-    const taken = [];
-    let got = 0;
-    while (got < need) {
-      let idx = cap.findIndex(id => CARDS[id].type === 'pi' && CARDS[id].pi === 1);
-      if (idx < 0) {
-        for (let i = 0; i < cap.length; i++) {
-          const c = CARDS[cap[i]];
-          if (c.type === 'pi' && (idx < 0 || c.pi < CARDS[cap[idx]].pi)) idx = i;
-        }
+  /* Pick the junk a player hands over: the smallest total that covers what is owed.
+     Ties go to plain junk over double/bonus cards. The September cup is never given. */
+  function choosePi(cap, need) {
+    const pis = cap.filter(id => CARDS[id].type === 'pi');
+    const val = (set) => set.reduce((s, id) => s + CARDS[id].pi, 0);
+    if (val(pis) <= need) return pis;
+    const key = (set) => [val(set), set.filter(id => CARDS[id].pi > 1).length, set.filter(id => CARDS[id].bonus).length, set.length];
+    const better = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+    let best = null, bestKey = null;
+    const walk = (start, set) => {
+      if (set.length && val(set) >= need) {
+        const k = key(set);
+        if (!best || better(k, bestKey)) { best = set.slice(); bestKey = k; }
+        return;
       }
-      if (idx < 0) break;
-      const id = cap.splice(idx, 1)[0];
+      if (set.length >= need) return;
+      for (let i = start; i < pis.length; i++) { set.push(pis[i]); walk(i + 1, set); set.pop(); }
+    };
+    walk(0, []);
+    return best || [];
+  }
+  function stealPi(r, from, to, need) {
+    const taken = choosePi(r.captured[from], need);
+    for (const id of taken) {
+      remove(r.captured[from], id);
       r.captured[to].push(id);
-      taken.push(id);
-      got += CARDS[id].pi;
     }
     return taken;
   }
@@ -1250,7 +1260,7 @@ button.card { cursor: pointer; }
 
   const API = {
     MONTHS, CARDS, BASE_IDS, cardName, score, tally, maxPi, threshold, createGame, addPlayer, removePlayer,
-    startRound, act, viewFor, newGame, checkInvariants, GameError, equivalent, addChat,
+    startRound, act, viewFor, newGame, checkInvariants, GameError, equivalent, addChat, choosePi,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.GS = API;
@@ -2354,6 +2364,7 @@ button.card { cursor: pointer; }
       const lastNew = v.chat.length ? v.chat[v.chat.length - 1].id : 0;
       if (lastNew >= lastHave) ui.chat = v.chat.slice();
     }
+    if (ui.sideOpen && v && v.phase === 'play' && v.turn === v.you && v.stage === 'goStop' && window.matchMedia('(max-width: 999px)').matches) closeSide();
     updateSide();
     if (cardref.open) fillCardRef();
   }
